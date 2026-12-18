@@ -1,0 +1,31 @@
+/* Proofs page: scale, trust and fees. */
+.fact-card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 18px 20px; min-width: 0; }
+.fact-card h3 { font-size: 17px; margin-bottom: 4px; }
+.fact-card p { font-size: 14px; color: var(--muted); }
+.fact-card p b { color: var(--text); font-weight: 650; }
+
+.sudoku-pair, .fees { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.sudoku-pair { margin-bottom: 12px; }
+.sudoku-pair .fact-card { display: flex; align-items: center; gap: 16px; }
+.sudoku { display: grid; grid-template-columns: repeat(4, 24px); grid-auto-rows: 24px; gap: 2px; padding: 4px; border-radius: 12px; background: var(--fill); flex: none; }
+.sudoku span { display: grid; place-items: center; border-radius: 6px; background: var(--surface); color: var(--muted); font: 700 13px var(--rounded); }
+.sudoku span.given { color: var(--text); }
+.sudoku.is-solved span:not(.given) { background: var(--ok-soft); color: var(--ok); }
+
+.meters > li { padding: 14px 16px; }
+.meter-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.meter-value { display: flex; flex-direction: column; align-items: flex-end; flex: none; font-variant-numeric: tabular-nums; }
+.meter-value b { font: 800 19px var(--rounded); }
+.meter-value small { font-size: 12.5px; color: var(--muted); }
+.meter { height: 8px; margin-top: 10px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+
+.fact-note { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 14px 16px; border-radius: var(--radius); background: var(--accent-soft); font-size: 14.5px; }
+.fact-note b { font: 800 28px var(--rounded); color: var(--accent-ink); }
+
+.reasons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.reason-icon { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 10px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-ink); }
+
+.fees .fact-card > small { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.fees .fact-card > b { display: block; margin: 2px 0 4px; font: 800 32px var(--rounded); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.fees a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-bottom: -10px; font-size: 14px; font-weight: 600; }

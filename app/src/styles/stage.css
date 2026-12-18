@@ -1,0 +1,221 @@
+/* The money theatre stays dark in both themes: gold and light read like on a lit stage. */
+.stage, .hero-stage {
+  --stage-text: #f4f4ff;
+  --stage-muted: #a9aed3;
+  position: relative; color: var(--stage-text); overflow: hidden; border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 80% at 50% 45%, rgba(111, 98, 255, 0.34), transparent 62%),
+    radial-gradient(60% 50% at 8% 0%, rgba(48, 186, 255, 0.2), transparent 70%),
+    radial-gradient(60% 55% at 100% 100%, rgba(214, 92, 255, 0.2), transparent 70%),
+    linear-gradient(180deg, #12142e, #090a18);
+  box-shadow: var(--shadow-lift), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+.stage::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px); background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent); mask-image: radial-gradient(closest-side, #000 30%, transparent);
+}
+.stage-field { position: relative; }
+.stage figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; padding: 10px 18px 14px; font-size: 12.5px; color: var(--stage-muted); border-top: 1px solid rgba(255, 255, 255, 0.08); min-height: 50px; position: relative; }
+.stage figcaption b { color: var(--stage-text); font-variant-numeric: tabular-nums; }
+.stage-note { display: inline-flex; align-items: center; gap: 6px; }
+.stage-note::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #6ee7a0; box-shadow: 0 0 8px #6ee7a0; }
+.stamp { color: #fff; background: #d92d24; font-weight: 750; padding: 3px 12px; border-radius: 99px; animation: stamp 0.5s 1s var(--spring) both; }
+@keyframes stamp { from { transform: scale(2.2) rotate(-8deg); opacity: 0; } }
+
+.actor { position: absolute; transform: translate(-50%, -34px); display: flex; flex-direction: column; align-items: center; text-align: center; z-index: 2; transition: left 0.5s var(--ease), top 0.5s var(--ease); }
+.actor-face { position: relative; display: grid; border-radius: 50%; padding: 3px; background: linear-gradient(160deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.06)); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); transition: transform 0.45s var(--spring); }
+.avatar { display: block; border-radius: 50%; }
+.actor-signing .actor-face { transform: scale(1.12); background: var(--gold); }
+.actor-signing .actor-face::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 2px solid var(--gold); animation: ring 1.4s var(--ease) 3 both; }
+.actor-refused .actor-face { background: #ff5147; }
+.actor-refused .actor-face::after { border-color: #ff5147; }
+@keyframes ring { from { transform: scale(0.85); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+.actor-act { position: absolute; right: -16px; top: -8px; font: 750 10.5px var(--font); font-style: normal; padding: 2px 8px; border-radius: 99px; background: var(--gold); color: #3a2600; white-space: nowrap; animation: pop 0.5s var(--spring) both; }
+.actor-refused .actor-act { background: #ff5147; color: #fff; }
+.actor-count { position: absolute; right: -10px; bottom: -2px; font: 750 11px var(--font); font-style: normal; background: #fff; color: #15151a; border-radius: 99px; padding: 1px 6px; }
+@keyframes pop { from { transform: scale(0.3); opacity: 0; } }
+.actor-name { font-size: 12px; font-weight: 600; color: var(--stage-muted); margin-top: 5px; line-height: 1.2; max-width: 100%; }
+.actor-money { font: 800 19px/1.2 var(--rounded); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.delta { font: 700 11.5px var(--font); padding: 1px 8px; border-radius: 99px; margin-top: 2px; animation: pop 0.55s 0.75s var(--spring) both; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.delta.up { background: rgba(74, 222, 128, 0.2); color: #7ff0a8; }
+.delta.down { background: rgba(255, 107, 97, 0.2); color: #ffa29b; }
+.delta.moved { background: rgba(255, 255, 255, 0.1); color: var(--stage-muted); white-space: normal; line-height: 1.2; font-size: 10.5px; }
+
+.core { position: absolute; transform: translate(-50%, -50%); width: 116px; min-height: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 30px; padding: 8px 4px; z-index: 1; }
+.core-safe { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 0 50px rgba(111, 98, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.core-hub { min-height: 92px; }
+.core-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--stage-muted); }
+.core strong { font: 800 24px/1.15 var(--rounded); color: var(--gold); font-variant-numeric: tabular-nums; text-shadow: 0 0 22px rgba(255, 207, 74, 0.4); }
+.core-fund { font-size: 10.5px; color: var(--stage-muted); }
+.safe-dial { transform-origin: 24px 23px; transition: transform 0.9s var(--spring); }
+.core strong + * { line-height: 1.3; }
+.core-guard { animation: shake 0.5s 0.95s linear; }
+.core-guard::after { content: ""; position: absolute; inset: -12px; border-radius: 40px; border: 2.5px solid #7ab8ff; box-shadow: 0 0 28px #4c8dff, inset 0 0 22px rgba(76, 141, 255, 0.5); opacity: 0; animation: shield 1.6s 0.8s var(--ease) both; }
+@keyframes shield { 15% { opacity: 1; transform: scale(1.08); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes shake { 20% { margin-left: -7px; } 40% { margin-left: 6px; } 60% { margin-left: -4px; } 80% { margin-left: 2px; } }
+
+.debts { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.debt path { fill: none; stroke: rgba(170, 178, 255, 0.55); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw 0.8s var(--ease) both; }
+.debt rect { fill: #252a58; stroke: rgba(170, 178, 255, 0.45); }
+.debt text { fill: #fff; font: 700 11px var(--rounded); }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+.cleared path { fill: none; stroke-linecap: round; }
+.cleared-line { stroke: #6ee7a0; stroke-width: 2.5; stroke-dasharray: 1; animation: erase 0.7s calc(var(--delay) + 0.55s) var(--ease) both; }
+.cleared-spark { stroke: #fff6cf; stroke-width: 5; stroke-dasharray: 0.16 2; stroke-dashoffset: 0.16; filter: drop-shadow(0 0 7px #ffd25e); animation: spark 0.65s var(--delay) cubic-bezier(0.4, 0, 0.6, 1) both; }
+@keyframes spark { from { stroke-dashoffset: 0.16; opacity: 1; } 99% { opacity: 1; } to { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes erase { to { stroke-dashoffset: -1; opacity: 0; } }
+.cleared-tag { animation: tag 1.9s calc(var(--delay) + 0.45s) var(--spring) both; }
+.cleared-tag circle { fill: #1f9d57; }
+.cleared-tag path { stroke: #fff; stroke-width: 2.8; stroke-linejoin: round; }
+@keyframes tag { from { transform: scale(0); opacity: 0; } 20% { transform: scale(1.25); opacity: 1; } 80% { transform: scale(1); opacity: 1; } to { transform: scale(0.6); opacity: 0; } }
+
+.flying { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; z-index: 4; }
+.coin { width: 17px; height: 17px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff6cf, #ffcf4a 55%, #e89400); box-shadow: 0 0 14px rgba(255, 196, 46, 0.85), inset 0 0 0 1.5px rgba(160, 96, 0, 0.45); }
+.coin-tag { font: 800 14px var(--rounded); background: #fff; color: #2b2000; padding: 2px 10px; border-radius: 99px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); white-space: nowrap; z-index: 5; }
+.intruder { width: 26px; height: 26px; border-radius: 50%; background: #ff453a; color: #fff; display: grid; place-items: center; font: 800 13px var(--font); box-shadow: 0 0 18px #ff453a; }
+.shock { position: absolute; width: 16px; height: 16px; margin: -8px; border-radius: 50%; border: 2px solid #ff8a80; opacity: 0; animation: shock 0.6s 0.85s var(--ease); pointer-events: none; }
+@keyframes shock { from { opacity: 1; transform: scale(0.4); } to { opacity: 0; transform: scale(4.5); } }
+
+/* Home: one transaction clears a chain of invoices */
+.hero-stage > svg { display: block; width: 100%; height: auto; }
+.hero-debt path { fill: none; stroke: #aab2ff; stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.9s var(--ease), stroke 0.4s; }
+.hero-debt.born path { stroke-dashoffset: 0; }
+.hero-debt g { opacity: 0; transition: opacity 0.4s 0.3s; }
+.hero-debt.born g { opacity: 1; }
+.hero-debt rect { fill: #252a58; stroke: rgba(170, 178, 255, 0.5); transition: fill 0.4s, stroke 0.4s; }
+.hero-debt text { fill: #fff; font: 700 13px var(--rounded); }
+.hero-debt.done path { stroke: #52d98a; transition-delay: 0s; }
+.hero-debt.done rect { fill: #146c3f; stroke: #6ee7a0; }
+.hero-halo { fill: rgba(255, 255, 255, 0.06); stroke: rgba(255, 255, 255, 0.16); transition: stroke 0.3s, fill 0.3s; }
+.hero-node.lit .hero-halo { stroke: var(--gold); stroke-width: 2.5; fill: rgba(255, 207, 74, 0.16); }
+.hero-node text { fill: var(--stage-muted); font: 650 13px var(--font); }
+.hero-glow { fill: rgba(255, 207, 74, 0.3); animation: glow 1s ease-in-out infinite alternate; }
+@keyframes glow { to { r: 22px; opacity: 0.4; } }
+.hero-ball { animation: pop 0.5s var(--spring); }
+.hero-stage figcaption { padding: 4px 20px 16px; }
+.hero-caption a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+.hero-caption { font: 650 16px/1.35 var(--display); min-height: 2.7em; animation: page-in 0.45s var(--ease); }
+.hero-score { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 6px; }
+.hero-score span { background: rgba(255, 255, 255, 0.07); border-radius: 14px; padding: 8px 12px; font-size: 12px; color: var(--stage-muted); }
+.hero-score b { display: block; font: 800 26px/1.15 var(--rounded); color: var(--gold); font-variant-numeric: tabular-nums; }
+.hero-source { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+.hero-source a, .hero-source button { color: var(--stage-muted); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+
+.lanes { position: absolute; inset: 0; pointer-events: none; }
+.lanes line { stroke: rgba(170, 178, 255, 0.2); stroke-width: 1.5; stroke-dasharray: 3 7; stroke-linecap: round; }
+.core-safe { background-color: #1b1e42; }
+.actor-name, .actor-money { text-shadow: 0 1px 8px #0b0c1e, 0 0 4px #0b0c1e; }
+
+/* Short screens: the same scene, drawn closer. */
+.stage-short figcaption { min-height: 40px; padding: 6px 14px 8px; font-size: 11.5px; line-height: 1.3; }
+.stage-short .stage-note { font-size: 10.5px; }
+.stage-compact .actor-name { margin-top: 2px; font-size: 11px; }
+.stage-compact .actor-money { font-size: 16px; }
+.stage-compact .core { width: 104px; min-height: 92px; padding-block: 4px; }
+.stage-compact .core .safe-art { width: 30px; height: 30px; }
+.stage-compact .core strong { font-size: 21px; }
+.delta.opening { background: rgba(255, 255, 255, 0.1); color: var(--stage-muted); animation: none; font-weight: 600; font-size: 10px; }
+
+/* Money lands: the receiver jumps, a ring opens and sparks fly. */
+.burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.burst::before { content: ""; position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--gold); opacity: 0; animation: shock-ring 0.7s var(--delay) var(--ease) both; }
+.burst i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #ffe7a0; box-shadow: 0 0 10px #ffb300; opacity: 0; animation: spark-out 0.75s var(--delay) cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.burst-big::before { left: -70px; top: -70px; width: 140px; height: 140px; border-color: #6ee7a0; }
+.burst-big i { background: #c4ffd9; box-shadow: 0 0 12px #2fbf6b; animation-name: spark-far; animation-duration: 1.1s; }
+@keyframes shock-ring { from { transform: scale(0.5); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes spark-out { from { opacity: 1; transform: rotate(var(--a)) translateY(-22px) scale(1.2); } to { opacity: 0; transform: rotate(var(--a)) translateY(-58px) scale(0.3); } }
+@keyframes spark-far { from { opacity: 1; transform: rotate(var(--a)) translateY(-40px) scale(1.4); } to { opacity: 0; transform: rotate(var(--a)) translateY(-130px) scale(0.3); } }
+.actor-face:has(> .burst) { animation: bump 0.6s 0.9s var(--spring); }
+@keyframes bump { 40% { transform: scale(1.3); box-shadow: 0 0 34px var(--gold); } }
+.actor-pays .actor-face { animation: recoil 0.5s var(--spring); }
+@keyframes recoil { 40% { transform: scale(0.86); } }
+.core-fill { animation: fill 0.8s 0.95s var(--spring); }
+@keyframes fill { 40% { transform: translate(-50%, -50%) scale(1.16); box-shadow: 0 0 60px rgba(255, 207, 74, 0.75); border-color: var(--gold); } }
+.coin { width: 20px; height: 20px; }
+
+.all-clear { position: absolute; z-index: 6; transform: translate(-50%, -50%); pointer-events: none; }
+.all-clear b { display: block; white-space: nowrap; font: 800 20px var(--rounded); background: #1f9d57; color: #fff; padding: 8px 18px; border-radius: 99px; box-shadow: 0 0 44px rgba(47, 191, 107, 0.85); opacity: 0; animation: announce 3.4s var(--delay) var(--spring) both; }
+@keyframes announce { from { opacity: 0; transform: scale(0.3); } 14% { opacity: 1; transform: scale(1.12); } 22% { transform: scale(1); } 85% { opacity: 1; } to { opacity: 0; transform: scale(0.9); } }
+
+/* While accounts are being made, the characters arrive. */
+.actor-waiting { opacity: 0.28; filter: grayscale(1); }
+.actor-waiting .actor-face { animation: breathe 1.4s var(--in) ease-in-out infinite alternate; }
+@keyframes breathe { to { transform: scale(0.9); } }
+.actor-arrived { animation: arrive 0.7s var(--in) var(--spring) both; }
+@keyframes arrive { from { opacity: 0.28; transform: translate(-50%, -34px) scale(0.4); filter: grayscale(1); } }
+
+/* A refusal is felt: the scene flashes red and the verdict slams over the safe, then clears. */
+.stamp { transform-origin: left center; }
+.refusal { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.refusal i { position: absolute; inset: 0; opacity: 0; animation: flash 0.9s 0.82s ease-out both; }
+.refusal b { position: absolute; translate: -50% -50%; white-space: nowrap; text-align: center; padding: 8px 20px; border-radius: 16px; border: 2px solid #ffd2ce; background: #d92d24; color: #fff; font: 850 24px/1.1 var(--rounded); letter-spacing: 0.04em; text-transform: uppercase; box-shadow: 0 0 46px rgba(255, 69, 58, 0.85); opacity: 0; animation: slam 2.1s 0.85s var(--spring) both; }
+.refusal small { display: block; margin-top: 2px; font: 650 12px var(--font); letter-spacing: 0; text-transform: none; }
+@keyframes flash { 12% { opacity: 1; } to { opacity: 0; } }
+@keyframes slam { from { opacity: 0; transform: scale(2.6) rotate(-12deg); } 16% { opacity: 1; transform: scale(1) rotate(-6deg); } 80% { opacity: 1; transform: scale(1) rotate(-6deg); } to { opacity: 0; transform: scale(0.92) rotate(-6deg); } }
+
+/* Preparation, told inside the scene: it stays visible next to the characters. */
+.stage-setup { color: var(--stage-text, #fff); }
+.stage-setup > span { display: inline-flex; gap: 4px; margin-right: 8px; vertical-align: middle; }
+.stage-setup i { width: 18px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); }
+.stage-setup i.done { background: #52d98a; }
+.stage-setup i.now { background: var(--gold); animation: setup-now 0.9s ease-in-out infinite alternate; }
+@keyframes setup-now { to { opacity: 0.35; } }
+
+/* Home: one approval; the invoices of one netting transaction clear at the same instant */
+.spark-stage { --stage-text: #f4f4ff; --stage-muted: #a9aed3; padding: 18px; display: flex; flex-direction: column; gap: 18px; }
+.spark-lane h3 { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--stage-muted); margin-bottom: 8px; position: relative; }
+.spark-dim { opacity: 0.32; transition: opacity 0.3s; }
+.bills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 0; position: relative; }
+.bill { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(170, 178, 255, 0.28); transition: background 0.4s, border-color 0.4s, transform 0.5s var(--spring), opacity 0.4s; }
+.bill-who { font-size: 12.5px; color: var(--stage-muted); display: flex; flex-wrap: wrap; align-items: center; gap: 3px; line-height: 1.3; }
+.bill b { font: 800 24px/1.15 var(--rounded); font-variant-numeric: tabular-nums; }
+.bill small { font-size: 12px; font-weight: 650; color: var(--stage-muted); }
+.bill-open { border-color: var(--gold); }
+.bill-done { background: rgba(20, 108, 63, 0.75); border-color: #6ee7a0; animation: settle 0.6s var(--spring); }
+.bill-done small, .bill-done .bill-who { color: #d7ffe6; }
+.bill-left { border-style: dashed; border-color: #ffb340; }
+.bill-left small { color: #ffb340; }
+.bill-held { grid-column: 1 / -1; border-color: var(--gold); }
+.bill-refused { background: rgba(217, 45, 36, 0.5); border-color: #ff8a80; animation: shake 0.5s; }
+.bill-refused small, .bill-refused .bill-who { color: #fff; }
+@keyframes settle { 40% { transform: scale(1.04); box-shadow: 0 0 26px rgba(110, 231, 160, 0.55); } }
+@keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.spark-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; position: relative; }
+.spark-go { min-width: 240px; }
+.spark-go:disabled { opacity: 0.6; }
+.spark-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+.spark-toggles button { min-height: 44px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 600; color: var(--stage-text); background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.16); transition: background 0.2s, transform 0.3s var(--spring); }
+.spark-toggles button:active { transform: scale(0.95); }
+.spark-toggles button[aria-pressed="true"] { background: #f4f4ff; color: #12142e; }
+.spark-counters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; position: relative; }
+.spark-counters > div { background: rgba(255, 255, 255, 0.07); border-radius: 16px; padding: 10px 14px; }
+.spark-counters dt { font-size: 12px; color: var(--stage-muted); line-height: 1.25; }
+.spark-counters dd { margin: 0; font: 800 clamp(21px, 4vw, 34px)/1.2 var(--rounded); color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.spark-counters dd span { font-size: 0.55em; color: var(--stage-muted); }
+.spark-counters dd.spark-sub { font: 500 11.5px/1.3 var(--font); color: var(--stage-muted); white-space: normal; }
+.spark-txs { list-style: none; padding: 0; margin: 8px 0 0; position: relative; font-size: 13px; }
+.spark-tx { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 30px; color: var(--stage-muted); }
+.spark-tx .icon { opacity: 0.3; }
+.spark-tx.done { color: var(--stage-text); }
+.spark-tx.done .icon { opacity: 1; color: #6ee7a0; }
+.spark-tx a { color: var(--gold); display: inline-flex; align-items: center; gap: 4px; min-height: 30px; text-decoration: underline; text-underline-offset: 3px; }
+.spark-tx-note { color: #ffb340; padding-top: 4px; }
+.all-clear small { display: block; width: max-content; margin: 6px auto 0; font: 700 12px var(--font); color: #d7ffe6; background: rgba(9, 10, 24, 0.85); padding: 3px 10px; border-radius: 99px; opacity: 0; animation: announce 3.4s var(--delay) var(--spring) both; }
+
+@media (max-width: 719px) {
+  .spark-stage { padding: 14px; }
+  .bills { grid-template-columns: 1fr; gap: 6px; }
+  .bills-circle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bill { padding: 9px 12px; }
+  .bill b { font-size: 20px; }
+  .spark-go { width: 100%; }
+  .spark-counters dd { font-size: 19px; }
+  .bills:not(.bills-circle) .bill { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; }
+  .bills:not(.bills-circle) .bill b { grid-row: span 2; grid-column: 2; grid-row-start: 1; }
+  .spark-counters { gap: 6px; }
+  .spark-counters > div { padding: 8px 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bill-done, .bill-refused { animation: none; }
+}

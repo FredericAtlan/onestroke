@@ -1,0 +1,27 @@
+{
+  "name": "t4_eligible_from_filter",
+  "description": "A retention not yet nettable (eligible_from > now) is excluded before the mask is indexed",
+  "config": {
+    "score_base": "4",
+    "age_cap": 12,
+    "now": "1000"
+  },
+  "participants": [
+    { "id": "A", "balance": "50" },
+    { "id": "B", "balance": "0" },
+    { "id": "C", "balance": "0" }
+  ],
+  "debts": [
+    { "id": 1, "debtor": 0, "creditor": 1, "amount": "50", "age": 0, "eligible_from": "2000", "due": "2000" },
+    { "id": 2, "debtor": 0, "creditor": 2, "amount": "50", "age": 0, "eligible_from": "500", "due": "500" }
+  ],
+  "credit_lines": [],
+  "expected": {
+    "eligible_count": 1,
+    "all_or_nothing": { "mask": "1", "score": "200", "volume": "50" },
+    "greedy": { "mask": "1", "score": "200", "volume": "50" },
+    "exact": { "mask": "1", "score": "200", "volume": "50", "optimal": true },
+    "balances_after_exact": ["0", "0", "50"],
+    "lines_drawn_after_exact": []
+  }
+}

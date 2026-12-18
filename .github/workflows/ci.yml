@@ -1,0 +1,39 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal -c clippy -c rustfmt -t wasm32v1-none
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - uses: stellar/stellar-cli@v30.0.1
+      - run: stellar contract build
+      - run: cargo test -- --ignored
+  solver:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm --prefix solver test
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix scripts
+      - run: npm --prefix scripts test
+      - run: npm ci --prefix app
+      - run: npm --prefix app test
+      # Type check and production build; the release guard also checks the recorded runs.
+      - run: npm --prefix app run build
+        env:
+          ONESTROKE_RELEASE: "1"

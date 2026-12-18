@@ -1,0 +1,33 @@
+{
+  "name": "r3_pilot_wood",
+  "description": "R3 pilot case: timber supply chain without credit, greedy 9,000 vs exact 22,000",
+  "config": {
+    "score_base": "4",
+    "age_cap": 12,
+    "now": "1000"
+  },
+  "participants": [
+    { "id": "joinery", "balance": "10000" },
+    { "id": "timber_merchant", "balance": "0" },
+    { "id": "haulier", "balance": "0" },
+    { "id": "workshop", "balance": "0" },
+    { "id": "wholesaler", "balance": "1000" }
+  ],
+  "debts": [
+    { "id": 1, "debtor": 0, "creditor": 4, "amount": "9000", "age": 0, "eligible_from": "0", "due": "0" },
+    { "id": 2, "debtor": 0, "creditor": 1, "amount": "6000", "age": 0, "eligible_from": "0", "due": "0" },
+    { "id": 3, "debtor": 1, "creditor": 2, "amount": "6000", "age": 0, "eligible_from": "0", "due": "0" },
+    { "id": 4, "debtor": 2, "creditor": 3, "amount": "6000", "age": 0, "eligible_from": "0", "due": "0" },
+    { "id": 5, "debtor": 3, "creditor": 0, "amount": "4000", "age": 0, "eligible_from": "0", "due": "0" },
+    { "id": 6, "debtor": 4, "creditor": 2, "amount": "15000", "age": 0, "eligible_from": "0", "due": "0" }
+  ],
+  "credit_lines": [],
+  "expected": {
+    "eligible_count": 6,
+    "all_or_nothing": { "mask": "0", "score": "0", "volume": "0" },
+    "greedy": { "mask": "1", "score": "36000", "volume": "9000" },
+    "exact": { "mask": "30", "score": "88000", "volume": "22000", "optimal": true },
+    "balances_after_exact": ["8000", "0", "0", "2000", "1000"],
+    "lines_drawn_after_exact": []
+  }
+}

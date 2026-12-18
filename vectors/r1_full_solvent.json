@@ -1,0 +1,32 @@
+{
+  "name": "r1_full_solvent",
+  "description": "R1 case: all debts are payable at closing",
+  "config": {
+    "score_base": "4",
+    "age_cap": 12,
+    "now": "1000"
+  },
+  "participants": [
+    { "id": "A", "balance": "90" },
+    { "id": "B", "balance": "0" },
+    { "id": "C", "balance": "0" },
+    { "id": "D", "balance": "120" }
+  ],
+  "debts": [
+    { "id": 1, "debtor": 0, "creditor": 1, "amount": "100", "age": 0, "eligible_from": "0", "due": "0" },
+    { "id": 2, "debtor": 2, "creditor": 1, "amount": "60", "age": 0, "eligible_from": "0", "due": "0" },
+    { "id": 3, "debtor": 1, "creditor": 3, "amount": "30", "age": 0, "eligible_from": "0", "due": "0" },
+    { "id": 4, "debtor": 0, "creditor": 2, "amount": "70", "age": 0, "eligible_from": "0", "due": "0" },
+    { "id": 5, "debtor": 3, "creditor": 0, "amount": "80", "age": 0, "eligible_from": "0", "due": "0" },
+    { "id": 6, "debtor": 3, "creditor": 2, "amount": "70", "age": 0, "eligible_from": "0", "due": "0" }
+  ],
+  "credit_lines": [],
+  "expected": {
+    "eligible_count": 6,
+    "all_or_nothing": { "mask": "63", "score": "1640", "volume": "410" },
+    "greedy": { "mask": "30", "score": "960", "volume": "240" },
+    "exact": { "mask": "63", "score": "1640", "volume": "410", "optimal": true },
+    "balances_after_exact": ["0", "130", "80", "0"],
+    "lines_drawn_after_exact": []
+  }
+}

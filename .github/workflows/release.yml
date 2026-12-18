@@ -1,0 +1,51 @@
+# Builds both contracts on GitHub, attests their provenance (SEP-55) and publishes the wasm files
+# in a GitHub release. Run by hand or on a tag "v*". Order of operations: ops/release.md.
+#
+# The shared stellar-expert/soroban-build-workflow is not used: it installs Stellar CLI 28.1.0,
+# and soroban-sdk 30 refuses to build with a CLI older than 30.0.0.
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      release_name:
+        description: Release name, for example v0.1.0
+        required: true
+        type: string
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      RELEASE_NAME: ${{ inputs.release_name || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal -t wasm32v1-none
+      - run: cargo test --locked
+      - uses: stellar/stellar-cli@v30.0.1
+      - name: Build the contracts
+        run: |
+          mkdir dist
+          for name in core commerce; do
+            stellar contract build --locked --optimize --package "settlement-$name" \
+              --out-dir "out/$name" --meta "source_repo=github:$GITHUB_REPOSITORY"
+            cp "out/$name/settlement_$name.wasm" "dist/settlement-${name}_${RELEASE_NAME}.wasm"
+          done
+          sha256sum dist/*.wasm | tee dist/SHA256SUMS
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*.wasm
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$RELEASE_NAME" dist/* --target "$GITHUB_SHA" \
+            --title "$RELEASE_NAME" --notes "OneStroke contracts built from commit $GITHUB_SHA."

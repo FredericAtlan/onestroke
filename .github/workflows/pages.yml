@@ -1,0 +1,45 @@
+# Publishes the web application on GitHub Pages. Run by hand only (Actions, "Run workflow").
+# Once per repository: Settings, Pages, Source "GitHub Actions". See ops/release.md.
+name: pages
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci --prefix scripts
+      - run: npm ci --prefix app
+      - run: npm --prefix app test
+      # The guard refuses a stale or failed recording. The base is relative (app/vite.config.ts).
+      - run: npm --prefix app run build
+        env:
+          ONESTROKE_RELEASE: "1"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app/dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

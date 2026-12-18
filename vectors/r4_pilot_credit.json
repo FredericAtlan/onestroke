@@ -1,0 +1,37 @@
+{
+  "name": "r4_pilot_credit",
+  "description": "R4 pilot case: R3 + two targeted credit lines, all 6 invoices settled (46,000)",
+  "config": {
+    "score_base": "4",
+    "age_cap": 12,
+    "now": "1000"
+  },
+  "participants": [
+    { "id": "joinery", "balance": "10000" },
+    { "id": "timber_merchant", "balance": "0" },
+    { "id": "haulier", "balance": "0" },
+    { "id": "workshop", "balance": "0" },
+    { "id": "wholesaler", "balance": "1000" },
+    { "id": "financier", "balance": "0" }
+  ],
+  "debts": [
+    { "id": 1, "debtor": 0, "creditor": 4, "amount": "9000", "age": 0, "eligible_from": "0", "due": "0" },
+    { "id": 2, "debtor": 0, "creditor": 1, "amount": "6000", "age": 0, "eligible_from": "0", "due": "0" },
+    { "id": 3, "debtor": 1, "creditor": 2, "amount": "6000", "age": 0, "eligible_from": "0", "due": "0" },
+    { "id": 4, "debtor": 2, "creditor": 3, "amount": "6000", "age": 0, "eligible_from": "0", "due": "0" },
+    { "id": 5, "debtor": 3, "creditor": 0, "amount": "4000", "age": 0, "eligible_from": "0", "due": "0" },
+    { "id": 6, "debtor": 4, "creditor": 2, "amount": "15000", "age": 0, "eligible_from": "0", "due": "0" }
+  ],
+  "credit_lines": [
+    { "id": 1, "lender": 5, "borrower": 0, "creditor": 1, "reserve": "1000", "accepted": true },
+    { "id": 2, "lender": 5, "borrower": 4, "creditor": 2, "reserve": "5000", "accepted": true }
+  ],
+  "expected": {
+    "eligible_count": 6,
+    "all_or_nothing": { "mask": "63", "score": "184000", "volume": "46000" },
+    "greedy": { "mask": "1", "score": "36000", "volume": "9000" },
+    "exact": { "mask": "63", "score": "184000", "volume": "46000", "optimal": true },
+    "balances_after_exact": ["0", "0", "15000", "2000", "0", "0"],
+    "lines_drawn_after_exact": ["1000", "5000"]
+  }
+}
