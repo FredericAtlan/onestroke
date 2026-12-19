@@ -56,7 +56,7 @@ What differs here is who has to be trusted:
   receive the money.
 - **Small fees, settlement in seconds.** The 53 transactions of the demo story cost a median of
   0.044 XLM in testnet fees (about $0.005 at $0.117 per XLM, 18 December 2026); the dearest, the
-  first settlement of that story, cost 2.11 XLM (about $0.25).
+  first settlement of that story, cost 2.15 XLM (about $0.25).
 
 The circle manager and the issuer of the settlement token keep real powers: see the
 [threat model](#threat-model). The contracts have not been audited by a third party.
@@ -144,8 +144,8 @@ Base Sepolia is implemented and has never been run.
 
 The demo deployment, with each of its transactions in [`deployments/PROOFS.md`](deployments/PROOFS.md):
 
-- core: [`CANZK6ZRKBXWT33ONSLFNGCM2Z2UCDDGPWD3V3EGRUJ523GVSGR26QHJ`](https://stellar.expert/explorer/testnet/contract/CANZK6ZRKBXWT33ONSLFNGCM2Z2UCDDGPWD3V3EGRUJ523GVSGR26QHJ)
-- commerce: [`CBXWSIX4KSV4OMAIYEHRO6KUNATDLZKBTOBDQ722P5RLU7FD6ZS2TYOJ`](https://stellar.expert/explorer/testnet/contract/CBXWSIX4KSV4OMAIYEHRO6KUNATDLZKBTOBDQ722P5RLU7FD6ZS2TYOJ)
+- core: [`CDQQET773FN26UNOMWQD3Q54QFUPYL4UH7HVNN5NW4RSN44PO3A2CMAN`](https://stellar.expert/explorer/testnet/contract/CDQQET773FN26UNOMWQD3Q54QFUPYL4UH7HVNN5NW4RSN44PO3A2CMAN)
+- commerce: [`CBZBXZMQWEONZWZKG7VWF6B6H7LWCYNR37H3G6J3DNFJPTDYVB3ZRPXS`](https://stellar.expert/explorer/testnet/contract/CBZBXZMQWEONZWZKG7VWF6B6H7LWCYNR37H3G6J3DNFJPTDYVB3ZRPXS)
 
 Each of the 51 scenarios runs in its own circle; its contracts are listed in
 [`deployments/SCENARIOS.md`](deployments/SCENARIOS.md).

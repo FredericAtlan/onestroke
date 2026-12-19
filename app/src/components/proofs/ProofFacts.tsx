@@ -12,7 +12,7 @@ const MEASURED = [
 ];
 
 // The dearest of the demo story's transactions: the netting settlement (deployments/PROOFS.md).
-const DEAREST = { xlm: "2.11", tx: "93fc8b52a4c0a01c6dbf140033aa5103538dc6934a288cc9c04f04c7bd906d1d" };
+const DEAREST = { xlm: "2.15", tx: "c693636bdaaa3707247253442e8203eab0c962b4a80c860cb5eb32ec84bfe50b" };
 
 const SOLVED = [1, 2, 3, 4, 3, 4, 1, 2, 2, 1, 4, 3, 4, 3, 2, 1];
 const GIVEN = new Set([0, 5, 11, 14]);
