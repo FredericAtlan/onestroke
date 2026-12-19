@@ -1,6 +1,6 @@
 # Release: attested build, web application
 
-**Release to use: `v0.2.0`, built from commit _(to be filled in)_.** `v0.1.0` is older: its core has
+**Release to use: `v0.2.0`, built from commit `6055fa8`.** `v0.1.0` is older: its core has
 no `commerce` read, which `scripts/verify.ts` calls.
 
 Nothing here runs by itself except `CI`, on every push.
