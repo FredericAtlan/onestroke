@@ -183,7 +183,7 @@
 @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 .spark-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; position: relative; }
 .spark-go { min-width: 240px; }
-.spark-go:disabled { opacity: 0.6; }
+.spark-go[aria-disabled="true"] { opacity: 0.6; }
 .spark-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
 .spark-toggles button { min-height: 44px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 600; color: var(--stage-text); background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.16); transition: background 0.2s, transform 0.3s var(--spring); }
 .spark-toggles button:active { transform: scale(0.95); }

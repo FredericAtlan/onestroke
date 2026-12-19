@@ -1,9 +1,24 @@
 import { GROUPS, medianFee, passedCount, recorded, stories, day, duration } from "../../bridge/index.ts";
 import { Icon } from "../icons.tsx";
-import { Disclaimer, reducedMotion } from "../ui.tsx";
+import { Disclaimer, reducedMotion, SourceLink } from "../ui.tsx";
 import { HeroStroke } from "./HeroStroke.tsx";
 import { Pilot } from "./Pilot.tsx";
 import { Spark } from "./Spark.tsx";
+
+/** Brings the scene on screen and plays it: the button says what will be seen. */
+function seeIt() {
+  document.querySelector(".spark-stage")?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" });
+  const go = document.querySelector<HTMLButtonElement>(".spark-go");
+  go?.focus({ preventScroll: true });
+  go?.click();
+}
+
+const MORE = [
+  { href: "#/stories", icon: "play", label: "Explore all stories" },
+  { href: "#/replay", icon: "bolt", label: "Replay all on Stellar" },
+  { href: "#/faceid", icon: "shield", label: "Sign with Face ID" },
+  { href: "#/deposit", icon: "link", label: "Test with your wallet" },
+] as const;
 
 export function Home() {
   return (
@@ -16,17 +31,25 @@ export function Home() {
             Work approved, the owner owes the builder, and that debt cancels against the ones behind it, all in one
             transaction. OneStroke holds worksite money safely, so far less cash has to move.
           </p>
-          <div className="cta">
-            <button type="button" className="button button-primary" onClick={() => document.getElementById("spark")?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" })}>
-              <Icon name="bolt" size={18} />See it in 30 seconds
-            </button>
-            <a className="button button-tinted" href="#/stories"><Icon name="play" size={18} />Explore all stories</a>
-            <a className="button button-tinted" href="#/replay"><Icon name="bolt" size={18} />Replay all on Stellar</a>
-            <a className="button button-tinted" href="#/faceid"><Icon name="shield" size={18} />Sign with Face ID</a>
-            <a className="button button-tinted" href="#/deposit"><Icon name="link" size={18} />Test with your wallet</a>
-            <a className="button button-plain" href="#/proofs">Judge in 5 minutes <Icon name="chevron" size={15} /></a>
+          <div className="ctas">
+            <div className="cta">
+              <button type="button" className="button button-primary" onClick={seeIt}>
+                <Icon name="bolt" size={18} />See it in 30 seconds
+              </button>
+              <a className="button button-tinted" href="#/proofs">Judge in 5 minutes <Icon name="chevron" size={15} /></a>
+            </div>
+            <nav className="cta-more" aria-label="Try it">
+              {MORE.map((m) => (
+                <a key={m.href} className="button button-tinted" href={m.href}>
+                  <Icon name={m.icon} size={18} />
+                  <span>{m.label}</span>
+                  <Icon name="chevron" size={15} />
+                </a>
+              ))}
+            </nav>
           </div>
           <Disclaimer />
+          <SourceLink look="button-plain button-small" />
         </div>
         <HeroStroke />
       </section>
@@ -67,6 +90,8 @@ export function Home() {
           </a>
         </div>
       </section>
+
+      <div className="home-source"><SourceLink /></div>
     </div>
   );
 }

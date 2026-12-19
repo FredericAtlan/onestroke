@@ -5,7 +5,7 @@ export { story, QUESTIONS, type Question } from "./stories.ts";
 export * from "./text.ts";
 export * from "./types.ts";
 export { flowsBetween, clearedDebts, SAFE, FUND, type Flow } from "./flows.ts";
-export { engine, useLive, type Live, type ReplayItem } from "./client.ts";
+export { engine, useLive, useEngineDown, useRestarts, ENGINE_DOWN, type Live, type ReplayItem } from "./client.ts";
 export { bandOf, canSend, type Band } from "./guard.ts";
 export { recordedRefusal } from "./refusals.ts";
 export { recorded, recordedJson, recordingIsCurrent, deployment } from "./recorded.ts";

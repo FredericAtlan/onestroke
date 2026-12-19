@@ -70,6 +70,8 @@ export function Spark() {
   const transactions = cheating ? cheat.transactions : chain.transactions + circle.transactions;
 
   const main = () => {
+    // Still focusable while it plays, so that the keyboard keeps its place.
+    if (playing && !cheating) return;
     if (cheating) {
       // Back to the honest run means playing it, not an empty scene.
       setCheating(false);
@@ -99,7 +101,7 @@ export function Spark() {
 
       <div className="stage spark-stage">
         <div className="spark-actions">
-          <button type="button" className="button button-primary spark-go" onClick={main} disabled={playing && !cheating}>
+          <button type="button" className="button button-primary spark-go" onClick={main} aria-disabled={playing && !cheating}>
             <Icon name={cheating || over ? "restart" : "check"} size={18} />
             {cheating ? "Back to the honest run" : over ? "Play it again" : "Approve the work"}
           </button>
@@ -108,6 +110,8 @@ export function Spark() {
             <button type="button" aria-pressed={cheating} onClick={toggleCheat}>Try to cheat</button>
           </div>
         </div>
+
+        <p className="sr-only" role="status">{refused ? "Refused. Nothing moved." : over ? "Done. Invoices cleared." : ""}</p>
 
         <dl className="spark-counters" aria-live="polite">
           <div>

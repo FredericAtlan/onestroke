@@ -38,7 +38,13 @@ export interface Live {
     finished: boolean;
     error?: string;
   };
+  /** The engine could not be loaded or has stopped: nothing is running any more. */
+  engineDown: boolean;
+  /** Grows with each new try, so that the screen asks again for what it shows. */
+  restarts: number;
 }
+
+export const ENGINE_DOWN = "The page could not load its engine. Check your connection and try again.";
 
 const empty: Live["replay"] = { active: false, stopping: false, seconds: 0, transactions: 0, friendbotCalls: 0, items: {}, finished: false };
 
@@ -70,7 +76,7 @@ function restoredReplay(): Live["replay"] {
   }
 }
 
-let state: Live = { runs: {}, pending: {}, replay: restoredReplay() };
+let state: Live = { runs: {}, pending: {}, replay: restoredReplay(), engineDown: false, restarts: 0 };
 const listeners = new Set<() => void>();
 const set = (patch: Partial<Live>) => {
   state = { ...state, ...patch };
@@ -93,6 +99,7 @@ function watch(snapshot: Snapshot) {
 }
 
 function receive({ data }: MessageEvent<FromWorker>) {
+  if (state.engineDown) set({ engineDown: false });
   switch (data.type) {
     case "snapshot": {
       const { key } = data.snapshot;
@@ -145,10 +152,19 @@ function stopWorker() {
   verifications.clear();
 }
 
+/** The saved runs stay; what was on screen is forgotten and read again from a fresh engine. */
+function failed() {
+  stopWorker();
+  releaseWake();
+  for (const timer of watchdogs.values()) window.clearTimeout(timer);
+  set({ runs: {}, pending: {}, engineDown: true, replay: { ...state.replay, active: false, stopping: false } });
+}
+
 function send(message: ToWorker) {
   if (!worker) {
     worker = new Worker(new URL("./engine.worker.ts", import.meta.url), { type: "module" });
     worker.onmessage = receive;
+    worker.onerror = failed;
   }
   worker.postMessage(message);
 }
@@ -270,6 +286,9 @@ export const engine = {
     send({ type: "replay-stop" });
   },
   canResume: () => Boolean(replayText),
+  retry() {
+    set({ engineDown: false, restarts: state.restarts + 1 });
+  },
   /** Removes every disposable test key from this tab. */
   forgetAll() {
     stopWorker();
@@ -283,12 +302,12 @@ export const engine = {
   },
 };
 
-export function useLive(): Live {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => state,
-  );
-}
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+};
+
+export const useLive = (): Live => useSyncExternalStore(subscribe, () => state);
+/** The two figures the frame of the app follows: a step played elsewhere does not redraw it. */
+export const useEngineDown = () => useSyncExternalStore(subscribe, () => state.engineDown);
+export const useRestarts = () => useSyncExternalStore(subscribe, () => state.restarts);

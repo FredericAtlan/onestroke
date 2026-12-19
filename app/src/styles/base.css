@@ -70,6 +70,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; text-align: i
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 .main:focus { outline: none; }
+.stage :focus-visible, .hero-stage :focus-visible { outline-color: var(--gold); }
 .icon { flex: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; left: 8px; top: -80px; z-index: 60; background: var(--surface); padding: 10px 14px; border-radius: 12px; }
@@ -79,7 +80,7 @@ button:disabled { cursor: default; }
 .topbar {
   position: sticky; top: 0; z-index: 30;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: max(8px, env(safe-area-inset-top)) max(20px, calc((100vw - 1140px) / 2)) 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(20px, calc((100vw - 1140px) / 2), env(safe-area-inset-right)) 8px max(20px, calc((100vw - 1140px) / 2), env(safe-area-inset-left));
   background: var(--bar);
   -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 0.5px solid var(--line);
@@ -93,21 +94,23 @@ button:disabled { cursor: default; }
 .tabbar a[aria-current] { color: var(--accent-ink); background: var(--accent-soft); }
 
 .main { display: block; }
-.page { max-width: 1140px; margin: 0 auto; padding: 22px 20px 56px; animation: page-in 0.5s var(--ease) both; }
+.page { max-width: 1140px; margin: 0 auto; padding: 22px max(20px, env(safe-area-inset-right)) 56px max(20px, env(safe-area-inset-left)); animation: page-in 0.5s var(--ease) both; }
+.engine-notice { position: sticky; top: 68px; z-index: 25; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; max-width: min(1100px, calc(100% - 32px)); margin: 10px auto 0; padding: 10px 16px; border-radius: var(--radius); background: linear-gradient(var(--bad-soft), var(--bad-soft)), var(--surface); box-shadow: var(--shadow-lift); font-size: 14px; font-weight: 600; animation: page-in 0.3s var(--ease); }
 @keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
 
 @media (max-width: 719px) {
-  .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); position: static; border: 0; padding-inline: 16px; }
+  .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); position: static; border: 0; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+  .engine-notice { top: max(8px, env(safe-area-inset-top)); }
   .tabbar {
     position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; justify-content: space-around; gap: 0;
-    padding: 4px 6px max(6px, env(safe-area-inset-bottom));
+    padding: 4px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
     background: var(--bar);
     -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
     border-top: 0.5px solid var(--line);
   }
   .tabbar a { flex: 1; flex-direction: column; justify-content: center; gap: 1px; padding: 0; min-height: 50px; font-size: 10.5px; border-radius: 14px; }
   .tabbar a[aria-current] { background: none; }
-  .page { padding: 8px 16px calc(96px + env(safe-area-inset-bottom)); }
+  .page { padding: 8px max(16px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
 }
 
 .large-title { font-size: clamp(30px, 4.6vw, 44px); font-weight: 800; letter-spacing: -0.032em; }
@@ -125,9 +128,10 @@ button:disabled { cursor: default; }
   min-height: 50px; padding: 8px 22px; border-radius: 16px; font-weight: 650; letter-spacing: -0.01em;
   transition: transform 0.35s var(--spring), filter 0.2s, opacity 0.2s, background 0.2s;
 }
-.button:hover:not(:disabled) { filter: brightness(1.06); }
-.button:active:not(:disabled) { transform: scale(0.965); transition-duration: 0.08s; }
+.button:hover:not(:disabled, [aria-disabled="true"]) { filter: brightness(1.06); }
+.button:active:not(:disabled, [aria-disabled="true"]) { transform: scale(0.965); transition-duration: 0.08s; }
 .button:disabled { opacity: 0.4; }
+.button[aria-disabled="true"] { cursor: default; }
 .button-primary { background: linear-gradient(180deg, #6a5cf6, #4f3fe0); color: #fff; box-shadow: 0 8px 20px rgba(85, 70, 232, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
 .button-tinted { background: var(--accent-soft); color: var(--accent-ink); }
 .button-plain { color: var(--accent-ink); padding-inline: 12px; }

@@ -3,7 +3,7 @@ import {
   day, deployment, duration, judgeItems, knownLimits, money, proofRow, recorded, recordedJson, recordingIsCurrent, short, stories,
 } from "../../bridge/index.ts";
 import { Icon } from "../icons.tsx";
-import { Disclaimer, download } from "../ui.tsx";
+import { Disclaimer, download, SourceLink } from "../ui.tsx";
 import { Fees, Scale, Why } from "./ProofFacts.tsx";
 
 function CopyHash({ hash }: { hash: string }) {
@@ -24,6 +24,7 @@ export function Proofs() {
   return (
     <div className="page proofs">
       <header className="page-head"><h1 className="large-title">Proofs</h1></header>
+      <SourceLink />
       {!recordingIsCurrent && <p className="callout">The recorded runs were made with other contract code, so they are not shown as proofs.</p>}
 
       <section className="block">
@@ -36,8 +37,12 @@ export function Proofs() {
                 <span className="judge-num">{i + 1}</span>
                 <h3>{j.claim}</h3>
                 <p>{j.check}</p>
+                {j.live && <p className="judge-time">Live on testnet, about 1 min</p>}
                 <div className="judge-actions">
-                  <a className="button button-tinted button-small" href={`#/story/${j.id}/run`}><Icon name="play" size={14} />Run {j.id}</a>
+                  <a className="button button-tinted button-small" href={`#/story/${j.id}${j.live ? "/run" : ""}`}>
+                    <Icon name="play" size={14} />{j.live ? "Run" : "Watch"} {j.id}
+                  </a>
+                  {!j.live && <a className="button button-plain button-small" href={`#/story/${j.id}/run`}>Run it live</a>}
                   {row.last && <a className="button button-plain button-small" href={row.last} target="_blank" rel="noreferrer">Transaction <Icon name="link" size={13} /></a>}
                 </div>
               </li>
@@ -52,6 +57,7 @@ export function Proofs() {
 
       <section className="block">
         <h2 className="section-title">The contracts</h2>
+        <SourceLink />
         <ul className="list">
           {Object.entries(deployment.wasm).map(([name, hash]) => (
             <li key={name} className="row">

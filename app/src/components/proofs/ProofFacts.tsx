@@ -7,7 +7,7 @@ const LIMIT = 400; // million instructions allowed per transaction
 // Measured locally on the compiled contracts (contracts/*/tests, README).
 const MEASURED = [
   { what: "Finalise a round", size: "64 debts · 64 members · 32 credit lines", used: 50.8, label: "≈ 50.8 M" },
-  { what: "Heaviest call: a close that settles everything", size: "64 debts · 64 members · 32 credit lines", used: 56.4, label: "≈ 56.4 M" },
+  { what: "Heaviest netting call: a close that settles everything", size: "64 debts · 64 members · 32 credit lines", used: 56.4, label: "≈ 56.4 M" },
   { what: "Sign a staged worksite plan", size: "16 stages, the maximum", used: 160, label: "≈ 160 M" },
 ];
 

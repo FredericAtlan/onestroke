@@ -30,6 +30,14 @@ export function Disclaimer() {
   );
 }
 
+export function SourceLink({ look = "button-tinted" }: { look?: string }) {
+  return (
+    <a className={`button ${look} source-link`} href="https://github.com/FredericAtlan/onestroke" target="_blank" rel="noreferrer">
+      Source code on GitHub <Icon name="link" size={14} />
+    </a>
+  );
+}
+
 export const UnitNote = () => <p className="footnote">{UNIT_NOTE}</p>;
 
 export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
