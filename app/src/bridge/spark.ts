@@ -28,6 +28,8 @@ export interface Lane {
   cleared: number;
   /** Money that changed hands: what ended up in other hands than at the start. */
   moved: number;
+  /** What the members put into the circle in this run. */
+  deposited: number;
   /** Fees of its transactions, in XLM; unknown if they were not measured. */
   fees?: number;
   transactions: number;
@@ -88,7 +90,11 @@ function lane(id: string): Lane | undefined {
     rounds.push({ url: result.url, moved: movedSince(frameOf(result)) });
   }
   const txs = report.results.flatMap((r) => (r.tx ? [r.tx] : []));
+  const inCircle = (balances: Record<string, number>) => Object.values(balances).reduce((t, x) => t + x, 0);
+  const deposited = report.results.reduce((t, r, i) =>
+    r.fn === "deposit" ? t + inCircle(r.balances) - inCircle((report.results[i - 1] ?? report.start!).balances) : t, 0);
   return {
+    deposited,
     invoices,
     rounds,
     cleared: sum(invoices.filter((i) => i.round >= 0)),

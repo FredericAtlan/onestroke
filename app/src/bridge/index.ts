@@ -17,7 +17,8 @@ export {
 } from "./builder.ts";
 export { knownLimits, judgeItems, proofRow } from "./proofs.ts";
 export { spark, medianFee, type Lane, type Invoice, type Round } from "./spark.ts";
-export { pilot, pilotFacts, pilotBestOrder, solvePilot, METHODS, type MethodKey } from "./pilot.ts";
+export { pilot, pilotFacts, pilotBestOrder, pilotCash, solvePilot, METHODS, type MethodKey } from "./pilot.ts";
+export { compare, financingAvoided, nettingCash, oneByOneCash, type Comparison } from "./value.ts";
 export type { RunSpec, Snapshot } from "./protocol.ts";
 export type { Report, Scenario, Verification } from "../../../scripts/lib/index.ts";
 export { playedScenario } from "./play.ts";

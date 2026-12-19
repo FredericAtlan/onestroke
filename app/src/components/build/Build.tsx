@@ -1,5 +1,5 @@
 // Build your own: every setting of a worksite or of a circle of debts, then the same story page.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BASE_SITE, CIRCLE_TEMPLATES, EMPTY_CIRCLE, engine, methodsOf, money, problemsOf, scenarioFrom, SITE_TEMPLATES, summaryOf,
   type CircleConfig, type CustomConfig, type SiteConfig,
@@ -7,7 +7,8 @@ import {
 } from "../../bridge/index.ts";
 import { StoryView } from "../story/StoryPage.tsx";
 import { go } from "../router.ts";
-import { Disclaimer, Segmented } from "../ui.tsx";
+import { Disclaimer, reducedMotion, Segmented } from "../ui.tsx";
+import { Calculator } from "./Calculator.tsx";
 import { CircleForm } from "./CircleForm.tsx";
 import { SiteForm } from "./SiteForm.tsx";
 
@@ -20,6 +21,13 @@ interface Draft {
   circle: CircleConfig;
 }
 
+/** The calculator link opens on a circle: the recorded timber invoices, unless the visitor has a draft. */
+const forCalculator = (): Draft => ({
+  ...load(),
+  ...(tabStore.get(DRAFT) ? {} : { circle: CIRCLE_TEMPLATES.find((t) => t.id === "B3")!.config }),
+  kind: "circle",
+});
+
 const load = (): Draft => {
   try {
     return JSON.parse(tabStore.get(DRAFT)!) ?? fresh;
@@ -29,8 +37,14 @@ const load = (): Draft => {
 };
 const fresh: Draft = { kind: "site", site: BASE_SITE, circle: CIRCLE_TEMPLATES[0]!.config };
 
-export function Build() {
-  const [draft, setDraft] = useState<Draft>(load);
+export function Build({ calculator = false }: { calculator?: boolean }) {
+  const [draft, setDraft] = useState<Draft>(calculator ? forCalculator : load);
+  useEffect(() => {
+    if (!calculator) return;
+    // After the screen change has put the page back at its top.
+    const frame = requestAnimationFrame(() => document.getElementById("calculator")?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [calculator]);
   const save = (next: Draft) => {
     setDraft(next);
     tabStore.set(DRAFT, JSON.stringify(next));
@@ -53,6 +67,12 @@ export function Build() {
       <p className="lead">Choose the terms, read what will happen, then play it on the testnet with the same audit as every story.</p>
       <Segmented label="What to build" value={draft.kind} onChange={(kind) => save({ ...draft, kind })}
         options={[{ key: "site", label: "A worksite" }, { key: "circle", label: "A circle of debts" }]} />
+
+      {draft.kind === "circle" && (
+        <button type="button" className="link calc-jump" onClick={() => document.getElementById("calculator")?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" })}>
+          Your invoices, your numbers: cash needed, netted or one by one ↓
+        </button>
+      )}
 
       <div className="chips" role="group" aria-label="Start from a template">
         {templates.map((t) => (
@@ -95,6 +115,7 @@ export function Build() {
           {engine.hasSaved(KEY) && <a className="button button-plain" href="#/build/run">Back to my last run</a>}
         </aside>
       </div>
+      {draft.kind === "circle" && <Calculator config={draft.circle} />}
       <Disclaimer />
     </div>
   );

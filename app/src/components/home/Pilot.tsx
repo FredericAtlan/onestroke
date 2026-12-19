@@ -1,6 +1,6 @@
 // The timber pilot: click an invoice to dispute it, switch method, watch what gets settled.
 import { useMemo, useState } from "react";
-import { day, METHODS, money, pilot, pilotBestOrder, pilotFacts, recorded, solvePilot, type MethodKey } from "../../bridge/index.ts";
+import { day, METHODS, money, pilot, pilotBestOrder, pilotCash, pilotFacts, recorded, solvePilot, type MethodKey } from "../../bridge/index.ts";
 import { MoneyStage } from "../stage/MoneyStage.tsx";
 import { Counter, Segmented } from "../ui.tsx";
 
@@ -10,7 +10,8 @@ export function Pilot() {
   const [disputed, setDisputed] = useState<ReadonlySet<number>>(new Set());
   const results = useMemo(() => solvePilot(disputed), [disputed]);
   const best = useMemo(() => pilotBestOrder(disputed), [disputed]);
-  if (!pilot || !pilotFacts || !results) return null;
+  const needed = useMemo(() => pilotCash(disputed), [disputed]);
+  if (!pilot || !pilotFacts || !results || !needed) return null;
   const { scene, frame } = pilot;
   const facts = pilotFacts;
   const result = results[method];
@@ -46,7 +47,7 @@ export function Pilot() {
           <b>{best >= results.matching.volume
             ? `To be fair: paying one at a time, in the right order, also reaches ${money(best)}.`
             : `Paying one at a time reaches ${money(best)} at most, even in the best order.`}</b>{" "}
-          The advantage is what it takes to get there.
+          The difference is what it takes to get there.
         </p>
         <table>
           <thead><tr><th scope="col">Approach</th><th scope="col">What it takes</th><th scope="col">Settled</th></tr></thead>
@@ -56,10 +57,33 @@ export function Pilot() {
             <tr><th scope="row">All or nothing</th><td>Every invoice clears together, or none does</td><td>{money(results.all.volume)}</td></tr>
             <tr className="ours"><th scope="row">OneStroke</th><td>Nobody finds an order or waits a turn: one round, checked by the contract. Loops settle with no cash at all</td><td>{money(results.matching.volume)}</td></tr>
             {disputed.size === 0 && (
-              <tr className="ours"><th scope="row">OneStroke with advances</th><td>6,000 of funded advances unlock the rest (<a href="#/story/B4">story B4</a>)</td><td>{money(facts.owed)}</td></tr>
+              <tr className="ours"><th scope="row">OneStroke with advances</th><td>6,000 of funded advances unlock the rest (<a href="#/story/B4">story B4</a>). Lent to firms paying one at a time, the same 6,000 clears them too</td><td>{money(facts.owed)}</td></tr>
             )}
           </tbody>
         </table>
+      </div>
+
+      <div className="cash-card">
+        <p><b>Cash needed</b>, starting from nothing, each firm putting in only what it has to, when it has to.</p>
+        <table className="cash-table">
+          <thead><tr><th scope="col">To clear</th><th scope="col">One by one</th><th scope="col">With netting</th></tr></thead>
+          <tbody>
+            {[{ label: "What one round settles", ...needed.round }, { label: disputed.size ? "Every undisputed invoice" : "All the invoices", ...needed.all }].map((row) => (
+              <tr key={row.label}>
+                <th scope="row">{row.label}<small>{money(row.volume)} of invoices</small></th>
+                <td>{row.oneByOne === undefined ? "Too large to compute here" : money(row.oneByOne)}</td>
+                <td>{money(row.netting)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="footnote">
+          {needed.all.oneByOne === needed.all.netting
+            ? `Clearing ${disputed.size ? "every undisputed invoice" : "everything"} takes the same ${money(needed.all.netting)} either way: advances are not a specific advantage. `
+            : ""}
+          The saving comes from loops; netting settles debts, it does not create cash. A recorded debt can be settled
+          in the next round, even before it is due.
+        </p>
       </div>
 
       <div className="pilot-grid">

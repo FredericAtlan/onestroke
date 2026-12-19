@@ -146,7 +146,7 @@ export function summaryOf(c: CustomConfig): { good: string; silent: string; risk
     const total = c.debts.reduce((t, d) => t + d.amount, 0);
     const cash = c.companies.reduce((t, x) => t + x.cash, 0);
     return {
-      good: `${money(total)} of invoices and ${money(cash)} of cash: the matching program settles as many invoices as the cash allows.`,
+      good: `${money(total)} of invoices and ${money(cash)} of cash: the matching program settles as many invoices as the cash allows. A recorded debt can be settled in this round, even before it is due.`,
       silent: "If no round is closed, every invoice simply stays open and each company keeps its money.",
     };
   }

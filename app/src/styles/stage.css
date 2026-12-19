@@ -219,3 +219,8 @@
 @media (prefers-reduced-motion: reduce) {
   .bill-done, .bill-refused { animation: none; }
 }
+
+/* The narrowest phones: the three figures still hold side by side. */
+@media (max-width: 380px) {
+  .spark-counters dd { font-size: 16px; }
+}

@@ -1,6 +1,7 @@
 import { GROUPS, medianFee, passedCount, recorded, stories, day, duration } from "../../bridge/index.ts";
 import { Icon } from "../icons.tsx";
 import { Disclaimer, reducedMotion, SourceLink } from "../ui.tsx";
+import { Changes } from "./Changes.tsx";
 import { HeroStroke } from "./HeroStroke.tsx";
 import { Pilot } from "./Pilot.tsx";
 import { Spark } from "./Spark.tsx";
@@ -27,9 +28,11 @@ export function Home() {
         <div className="hero-copy">
           <p className="eyebrow">Invoices and worksite payments on Stellar</p>
           <h1>Approve once. <em>Settle in one stroke.</em></h1>
+          <Changes />
           <p className="lead">
             Work approved, the owner owes the builder, and that debt cancels against the ones behind it, all in one
-            transaction. OneStroke holds worksite money safely, so far less cash has to move.
+            transaction. Money for a job can also be held by a contract until the work is judged: reserved, not yet
+            earned.
           </p>
           <div className="ctas">
             <div className="cta">
@@ -57,9 +60,9 @@ export function Home() {
       <Spark />
 
       <dl className="who">
-        <div><dt>Who uses it</dt><dd>Builders, their suppliers and the people who hire them.</dd></div>
-        <div><dt>Why now</dt><dd>One late payment blocks every company further down the chain.</dd></div>
-        <div><dt>Why Stellar</dt><dd>Many parties settle in seconds, for a median network fee of {medianFee.xlm.toFixed(3)} XLM in our test transactions, with every rule checked by the contract.</dd></div>
+        <div><dt>Who it is for</dt><dd>Builders, their suppliers and the people who hire them. A prototype: nobody uses it yet.</dd></div>
+        <div><dt>Why now</dt><dd>One late payment can block every company further down the chain.</dd></div>
+        <div><dt>Why Stellar</dt><dd>Many parties settle in seconds, with every rule checked by the contract. Network fees in our tests: a median of {medianFee.xlm.toFixed(3)} XLM a transaction, more for a settlement, up to 2.15 XLM.</dd></div>
       </dl>
 
       <Pilot />

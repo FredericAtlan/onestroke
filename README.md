@@ -8,9 +8,16 @@
 **One idea: settle as much as possible of an underfunded web of debts born from approved work, with
 every settlement checked by the contract.**
 
+**What it changes:** in our constructed example, 22,000 of invoices clear with 2,000 of cash,
+instead of at least 6,000 paying one by one. The saving comes from loops of debts: with no loop
+there is none, and clearing all 46,000 takes 17,000 either way ([cash needed](#cash-needed)).
+
 Companies owe each other money in chains, and each one waits to be paid before it can pay. Here a
-closed circle of businesses settles those invoices together, using far less cash than they add up
-to. A matching program runs off-chain and is not trusted: the contract checks every proposal (no
+closed circle of businesses settles those invoices together: debts that loop cancel each other and
+only the differences take cash. Netting settles debts; it does not create cash. A recorded debt can
+be settled at the next round, even before it is due.
+
+A matching program runs off-chain and is not trusted: the contract checks every proposal (no
 balance goes negative, a debt is paid whole or not at all), and a proposal replaces the current one
 only if it is better: higher score; at equal score, more invoices, then a fixed tie-break.
 
@@ -18,7 +25,10 @@ only if it is better: higher score; at equal score, more invoices, then a fixed 
 
 In the [web app](https://fredericatlan.github.io/onestroke/): no install, no wallet. Testnet and test money only.
 
-1. [**Home**](https://fredericatlan.github.io/onestroke/), "The pilot case": the table below, computed on your device. Tap an invoice to dispute it.
+1. [**Home**](https://fredericatlan.github.io/onestroke/), "What it changes" then "The pilot case": the tables
+   below, computed on your device. Tap an invoice to dispute it. Then
+   [**try your own invoices**](https://fredericatlan.github.io/onestroke/#/build/circle): cash needed netted
+   or paid one by one.
 2. [**Stories → L1**](https://fredericatlan.github.io/onestroke/#/story/L1): a site manager approves work bought on credit, the owner deposits
    1,000, and 3,000 of invoices along the supply chain are settled in one transaction. Each step links to
    its transaction.
@@ -76,6 +86,20 @@ Amounts in EURT, practice money with no real value.
 | All-or-nothing netting | every invoice clears together, or none does | 0 |
 | OneStroke | the best valid subset proposed clears at once; the contract checks it | 22,000, and 46,000 with 6,000 of funded advances |
 
+### Cash needed
+
+Cash to be put in, starting from nothing, each firm adding money only when it has to pay; "one by
+one" is the smallest total over every order of payment.
+
+| To clear | Paying one by one | With netting |
+|---|---|---|
+| The 22,000 one round settles | 6,000 at least | 2,000 |
+| All 46,000 | 17,000 | 17,000 |
+
+Advances are not a specific advantage: clearing everything takes the same 17,000 either way, and the
+6,000 advanced in story B4, lent to firms paying one at a time, clears all 46,000 too. The
+difference on the first row comes from loops.
+
 "Best" means the highest score among the proposals received: invoices long overdue weigh more, and
 nothing guarantees that a solver found the optimum.
 
@@ -99,14 +123,16 @@ or a factor.
 
 - Who would pay or lend (a hypothesis, not tested): the firm at the centre of the chain, so that
   its suppliers get paid and keep delivering; a financier can also buy a single invoice at a
-  discount (story B5: 2,000 bought for 1,900). The contract pays a lender no interest or fee, and
-  takes none itself; a price for advances is not designed yet.
+  discount (story B5: 2,000 bought for 1,900). The buyer is paid if and when the debtor pays, and
+  that price is a test value, not a market price: over 30 days it would be about 64% a year. The
+  contract pays a lender no interest or fee, and takes none itself; a price for advances is not
+  designed yet.
 - A firm whose incoming invoices cover its outgoing ones needs no cash: three of the five firms in
   the example deposit nothing. A net debtor still needs money or an advance.
-- In the recorded story B4, 6,000 of advances let the 24,000 of invoices still open settle, with
-  the cash already in the circle. That is four units of invoices per unit lent, not a return: the
-  two borrowers still owe the 6,000, repaid from their later surpluses, and the contract charges
-  no interest or fee.
+- In the recorded story B4, the 24,000 of invoices still open settle with 6,000 of advances on top
+  of the cash already in the circle. The two borrowers still owe the 6,000. A lender is repaid only
+  from the borrower's later netting surpluses, with no interest, fee or due date, and can lose all
+  that was drawn: neither the guarantee fund nor a suspension protects the loan.
 - Members could use a euro stablecoin and a Stellar anchor for bank transfers, and sign with a
   passkey. No anchor or bank rail is connected: everything here is test money. The passkey path
   covers only the site manager's approval.
@@ -297,6 +323,12 @@ Nothing here has had a legal or security audit.
   transaction size (about 70 KB for a 132 KB limit) is only an estimate, not tried on a
   network.
 - On credit orders nothing is locked for the owner: payment creates a debt.
+- A recorded debt can be settled at the next round, even before it is due: recording it accepts
+  early payment.
+- A lender is repaid only from the borrower's later netting surpluses. There is no interest and no
+  due date, and all that was drawn can be lost: neither the guarantee fund nor a suspension
+  protects the loan.
+- Netting does not create cash: it saves some only where debts form loops.
 - Any active member can close a round once the minimum gap has passed: retained debtors cannot
   withdraw until it is finalized.
 - When the circle has its maximum number of credit lines, a new offer evicts the oldest offer not

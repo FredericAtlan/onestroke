@@ -2,7 +2,7 @@
 // What is one transaction happens at one instant: a netting round settles all its invoices and
 // moves the money together. Only distinct transactions are shown one after the other.
 import { useEffect, useState } from "react";
-import { day, medianFee, money, spark, type Lane } from "../../bridge/index.ts";
+import { day, medianFee, money, nettingCash, spark, type Lane } from "../../bridge/index.ts";
 import { Icon } from "../icons.tsx";
 import { reducedMotion } from "../ui.tsx";
 
@@ -62,8 +62,9 @@ export function Spark() {
   const chainGone = chainDone ? chain.rounds.length : 0;
   const chainCleared = sumOf(chain, chainGone);
   const circleCleared = sumOf(circle, rounds);
-  const chainMoved = chainDone ? chain.moved : 0;
-  const circleMoved = rounds ? circle.rounds[Math.min(rounds, circle.rounds.length) - 1]!.moved : 0;
+  // What netting requires to clear what has been cleared so far: each company's net payment.
+  const chainCash = nettingCash(chain.invoices.filter((d) => d.round >= 0 && d.round < chainGone));
+  const circleCash = nettingCash(circle.invoices.filter((d) => d.round >= 0 && d.round < rounds));
   const stillOpen = circle.invoices.reduce((t, d) => t + (d.round < 0 ? d.amount : 0), 0);
 
   const fees = cheating ? cheat.fees : chain.fees === undefined || circle.fees === undefined ? undefined : chain.fees + circle.fees;
@@ -96,7 +97,10 @@ export function Spark() {
       <header className="section-head">
         <p className="eyebrow">See it in 30 seconds</p>
         <h2 id="spark-title">Approve the work. The invoices behind it clear together.</h2>
-        <p>Approved work becomes a debt, and debts cancel each other in one transaction: far less money has to move.</p>
+        <p>
+          Approved work becomes a debt, and debts that loop cancel each other in one transaction: only the differences
+          take cash. A recorded debt can be settled in the next round, even before it is due.
+        </p>
       </header>
 
       <div className="stage spark-stage">
@@ -120,14 +124,20 @@ export function Spark() {
             <dd className="spark-sub">{money(chainCleared)} chain + {money(circleCleared)} circle</dd>
           </div>
           <div>
-            <dt>Money that moved</dt>
-            <dd>{money(chainMoved + circleMoved)}</dd>
-            <dd className="spark-sub">{money(chainMoved)} chain + {money(circleMoved)} circle</dd>
+            <dt>Cash needed</dt>
+            <dd>{money(chainCash + circleCash)}</dd>
+            <dd className="spark-sub">{money(chainCash)} chain + {money(circleCash)} circle</dd>
+            {!cheating && (
+              <dd className="spark-sub">
+                Deposited: {money(chain.deposited + circle.deposited)}{advance ? ` + ${money(spark.advance)} advanced` : ""}
+              </dd>
+            )}
           </div>
           <div>
-            <dt>Stellar fee</dt>
-            <dd>{medianFee.xlm.toFixed(3)} <span>XLM</span></dd>
-            <dd className="spark-sub">median{spark.secondsPerStep ? `, about ${spark.secondsPerStep} s` : ""}</dd>
+            <dt>Stellar fees paid</dt>
+            <dd>{fees === undefined ? "—" : fees.toFixed(2)} <span>XLM</span></dd>
+            <dd className="spark-sub">{transactions} transactions of {cheating ? "this run" : "these runs"}{spark.secondsPerStep ? `, about ${spark.secondsPerStep} s each` : ""}</dd>
+            <dd className="spark-sub">Median in our tests: {medianFee.xlm.toFixed(3)}</dd>
           </div>
         </dl>
 
@@ -182,8 +192,9 @@ export function Spark() {
           : <><a href="#/story/L1">L1</a> and <a href={`#/story/${advance ? "B4" : "B3"}`}>{advance ? "B4" : "B3"}</a>. Open one to run it yourself. </>}
         The round of the circle also waits for its proposal window. On credit nothing is set aside by the owner:
         if they do not pay, the guarantee fund and the payment record apply, not an escrow.
-        The fee is the median actually paid over {medianFee.count} test transactions; writing new records costs more
-        {fees !== undefined ? `: these recorded runs paid ${money(fees)} XLM for ${transactions} transactions` : ""}.
+        {advance && !cheating ? " The financier is repaid only from the borrowers' later surpluses, with no interest and no due date, and can lose all that was drawn." : ""}
+        {" "}Fees are what these runs actually paid; the median is over {medianFee.count} test transactions, and the
+        dearest of them, a settlement, cost 2.15 XLM.
       </p>
     </section>
   );

@@ -5,6 +5,7 @@ import { findScenario } from "./catalog.ts";
 import { frameOf, sceneOf } from "./model.ts";
 import { recorded } from "./recorded.ts";
 import { bestOrderVolume } from "./sequential.ts";
+import { compare } from "./value.ts";
 import type { Debt, Frame, Scene } from "./types.ts";
 
 export type MethodKey = "all" | "largest" | "matching";
@@ -61,6 +62,20 @@ export function solvePilot(disputed: ReadonlySet<number>) {
       return [key, { volume: Number(result.settledVolume) / UNIT, settled, after: { ...frame, debts: remaining, holdings } as Frame }];
     }),
   ) as Record<MethodKey, { volume: number; settled: Set<number>; after: Frame }>;
+}
+
+/**
+ * Cash needed, netted or one by one, for the invoices one round settles and for every undisputed
+ * invoice. It counts what must be put in from nothing, whatever the firms put in in the recorded run.
+ */
+export function pilotCash(disputed: ReadonlySet<number>) {
+  const results = solvePilot(disputed);
+  if (!pilot || !results) return;
+  const { debts } = pilot.frame;
+  return {
+    round: compare(debts.filter((_, i) => results.matching.settled.has(i))),
+    all: compare(debts.filter((_, i) => !disputed.has(i))),
+  };
 }
 
 export const pilotFacts = pilot && {

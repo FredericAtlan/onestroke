@@ -10,15 +10,15 @@ Test accounts and test money only. Not audited.
 cd app
 npm ci
 npm run dev                        # http://localhost:5173
-npm test                           # money flows and send guard
+npm test                           # money flows, send guard, cash needed
 npm run build                      # static site in dist/, relative base (works from a sub-folder)
 ONESTROKE_RELEASE=1 npm run build  # also refuses a stale or failed recording
 ```
 
 ## What is in it
 
-- **Home** — the promise, an animated replay of a recorded debt loop, the timber pilot (three settlement methods, and what one-by-one payments
-  would need to do as well).
+- **Home** — the promise, what netting changes in cash needed, an animated replay of a recorded debt loop, the timber
+  pilot (three settlement methods, what one-by-one payments would need to do as well, and the cash each way takes).
 - **Stories** — the 51 scenarios of the engine: watch the recorded run or play your own, step by step or at once;
   try to cheat; audit with transaction links, re-verification against the chain and JSON download.
 - **Replay all** — the 51 scenarios replayed with fresh accounts, resumable after a reload.
@@ -30,7 +30,9 @@ ONESTROKE_RELEASE=1 npm run build  # also refuses a stale or failed recording
 - **Be the bot** — in a live story whose next step is a public `execute` of the automatic timer, the visitor can make
   the call from a brand new account.
 - **If nobody acts** — every order still open shows its next date, a countdown and what then happens.
-- **Build** — compose a worksite or a circle of debts and play it with the same audit.
+- **Build** — compose a worksite or a circle of debts and play it with the same audit. For a circle, a calculator
+  (`#/build/circle`) gives the cash needed netted or one by one (exact search, `src/bridge/value.ts`) and, from the
+  visitor's own rate and days, the financing cost avoided.
 
 ## Layers
 

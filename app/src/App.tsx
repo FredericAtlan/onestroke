@@ -46,7 +46,7 @@ export function App() {
           : view === "deposit" ? onDemand(<Deposit />)
           : view === "proofs" ? <Proofs />
           : view === "duel" ? <Duel />
-          : view === "build" ? (param === "run" ? <BuildRun /> : <Build />)
+          : view === "build" ? (param === "run" ? <BuildRun /> : <Build calculator={param === "circle"} />)
           : <Home />}
       </main>
     </>
