@@ -199,8 +199,9 @@ export async function send(provider: Provider, chain: SourceChain, from: string,
   });
 }
 
-export async function mined(chain: SourceChain, hash: string, seconds = 300) {
+export async function mined(chain: SourceChain, hash: string, seconds = 300, dropped = () => false) {
   for (const end = Date.now() + seconds * 1000; Date.now() < end; await new Promise((r) => setTimeout(r, 1500))) {
+    if (dropped()) return;
     const receipt = await rpcCall(chain, "eth_getTransactionReceipt", [hash]).catch(() => null);
     if (!receipt) continue;
     if (receipt.status !== "0x1") throw new Refused(`the transaction failed on ${chain.name}: nothing was burned`);

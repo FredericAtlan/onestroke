@@ -126,21 +126,25 @@ export async function prepare(c: Context) {
   });
 }
 
-/** Waits for Circle, then submits the mint. Anyone may submit it: it can only pay the guest owner. */
-export async function receive(c: Context) {
+/**
+ * Waits for Circle, then submits the mint. Anyone may submit it: it can only pay the guest owner.
+ * False if the visitor forgot the hash during the wait.
+ */
+export async function receive(c: Context): Promise<boolean> {
   const { chain, run, source } = c;
   const keys = guests(c.seed);
   const account = keys.owner.publicKey();
-  if (run.done.mint) return;
+  if (run.done.mint) return true;
   if (!run.burnTx) throw new Error("no burn transaction to resume");
   c.onStep?.("attest");
   const pause = c.pause ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   let found = await attestation(source, run.burnTx);
   // A standard transfer from Base takes a quarter of an hour: the page may be closed meanwhile.
-  for (let i = 0; !found && i < 600; i++) {
+  for (let i = 0; !found && run.burnTx && i < 600; i++) {
     await pause(2_000);
-    found = await attestation(source, run.burnTx).catch(() => undefined);
+    if (run.burnTx) found = await attestation(source, run.burnTx).catch(() => undefined);
   }
+  if (!run.burnTx) return false;
   if (!found) throw new Error("Circle has not attested the burn yet. Nothing is lost: come back later and resume");
   const burn = readMessage(found.message);
   const problem = burn.sourceDomain !== source.domain ? "this burn comes from another chain: pick it above" : burnProblem(burn, account);
@@ -160,6 +164,7 @@ export async function receive(c: Context) {
       throw new Error(`the mint did not go through. If this burn was already used by a project of yours, start a new deposit; otherwise it stays claimable, try again. ${(e as Error).message.slice(0, 200)}`);
     }
   });
+  return true;
 }
 
 const reference = (n: number) => sha(bytesOf(`onestroke deposit ${n}`));

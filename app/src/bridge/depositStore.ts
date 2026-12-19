@@ -45,6 +45,16 @@ function read(): Saved {
 }
 
 let memory = read();
+/** Another tab may have written since: what it saved wins, so that no deposit of its is erased. */
+function reread() {
+  const kept = read();
+  memory = { last: kept.last ?? memory.last, accounts: { ...memory.accounts, ...kept.accounts } };
+}
+/** True while a task of this tab holds the lock: it works on the run in memory, which stays in place. */
+let working = false;
+const rereadIfIdle = () => {
+  if (!working) reread();
+};
 /** False if the browser refuses to write: no burn is then allowed. */
 function write() {
   try {
@@ -96,7 +106,18 @@ async function act(first: DepositState["busy"], task: () => Promise<void>) {
   if (state.busy) return;
   set({ busy: first, error: undefined });
   try {
-    if (!(await alone("deposit", task))) set({ error: "This deposit is working in another tab." });
+    const locked = async () => {
+      reread();
+      const run = state.address ? account().run : undefined;
+      if (state.address) set({ run: run && { ...run } });
+      working = true;
+      try {
+        await task();
+      } finally {
+        working = false;
+      }
+    };
+    if (!(await alone("deposit", locked))) set({ error: "This deposit is working in another tab." });
   } catch (e) {
     set({ error: explain(e) });
   } finally {
@@ -114,6 +135,7 @@ export { refresh as refreshPocket };
 
 function open(address: string, found: WalletChoice) {
   choice = found;
+  rereadIfIdle();
   memory.last = address.toLowerCase();
   write();
   const mine = memory.accounts[memory.last]!;
@@ -150,11 +172,15 @@ export async function connect(found: WalletChoice) {
     const [address]: string[] = await found.provider.request({ method: "eth_requestAccounts" });
     if (!address) throw new Error("the wallet gave no account");
     const key = address.toLowerCase();
+    let seed: string | undefined;
     if (!memory.accounts[key]) {
       const hex = "0x" + Array.from(new TextEncoder().encode(signInText(address)), (b) => b.toString(16).padStart(2, "0")).join("");
       const signature: string = await authorised(found.provider, address, () => found.provider.request({ method: "personal_sign", params: [hex, address] }));
-      memory.accounts[key] = { seed: seedFrom(signature) };
+      seed = seedFrom(signature);
     }
+    // The signature takes as long as the visitor likes: read again before writing.
+    reread();
+    if (seed) memory.accounts[key] ??= { seed };
     open(address, found);
     watch(found);
   });
@@ -211,24 +237,30 @@ export async function start() {
 async function follow(c: Context) {
   const { run, source } = c;
   if (!run.done.mint) {
-    await mined(source, run.burnTx!, 120).catch((e) => {
+    const hash = run.burnTx!;
+    await mined(source, hash, 120, () => run.burnTx !== hash).catch((e) => {
       if (!(e instanceof Refused)) return; // Slow or unreachable: Circle's answer will tell.
       run.burnTx = undefined;
       run.asked = false;
       persist();
       throw e;
     });
+    if (!run.burnTx) return;
     await prepare(c);
-    await receive(c);
+    if (!(await receive(c))) return;
   }
   await (run.approved ? settle(c) : build(c));
 }
 
 /** Carries on with whatever is on record. Needs no signature from the wallet. */
 export async function resume() {
-  const run = state.address ? account().run : undefined;
-  if (!run?.burnTx || run.done.withdraw) return;
-  await act(run.done.mint ? "core" : "attest", () => follow(context(run)));
+  rereadIfIdle();
+  const known = state.address ? account().run : undefined;
+  if (!known?.burnTx || known.done.withdraw) return;
+  await act(known.done.mint ? "core" : "attest", async () => {
+    const run = account().run;
+    if (run?.burnTx && !run.done.withdraw) await follow(context(run));
+  });
   void refresh();
 }
 
@@ -245,6 +277,7 @@ export async function approveWork() {
 export function resumeFrom(hash: string) {
   const found = /0x[0-9a-fA-F]{64}/.exec(hash)?.[0];
   if (!found) return set({ error: "That is not a transaction hash (0x followed by 64 characters)." });
+  rereadIfIdle();
   const mine = account();
   if (mine.run?.done.mint && !mine.run.done.withdraw) return set({ error: "Finish the deposit in progress first." });
   if (!mine.run || mine.run.done.withdraw) mine.run = newRun(state.chain, 0n);
@@ -256,8 +289,20 @@ export function resumeFrom(hash: string) {
   void resume();
 }
 
+/** Drops a hash Circle never attested, typed or recorded by mistake. A wait going on stops by itself. */
+export function forgetHash() {
+  rereadIfIdle();
+  const run = account().run;
+  if (!run?.burnTx || run.done.attest) return;
+  run.burnTx = undefined;
+  run.asked = false;
+  set({ error: undefined });
+  persist();
+}
+
 export function startOver() {
   if (state.busy) return;
+  rereadIfIdle();
   const mine = account();
   if (mine.run?.burnTx && !mine.run.done.withdraw && !/already (been )?used/.test(state.error ?? "")) return;
   mine.run = undefined;

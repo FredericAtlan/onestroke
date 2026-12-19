@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  ARC_GAS, MAX, MIN, approveWork, connect, links, look, refreshPocket, resume, setAmount, setChain, start, startOver, resumeFrom, useDeposit, type DepositState,
+  ARC_GAS, MAX, MIN, approveWork, connect, forgetHash, links, look, refreshPocket, resume, setAmount, setChain, start, startOver, resumeFrom, useDeposit, type DepositState,
 } from "../../bridge/depositStore.ts";
 import { CHAINS, FAUCET, show6, usdc6 } from "../../bridge/depositEvm.ts";
 import { STEPS, type Run, type StepKey } from "../../bridge/depositFlow.ts";
@@ -62,6 +62,12 @@ export default function Deposit() {
             <p className="footnote" role="status">
               The burn is on record on this device. You may close the page: come back, and the mint resumes. Expected wait: {CHAINS[run.chain].wait}.
             </p>
+          )}
+          {run?.burnTx && !run.done.attest && (
+            <div className="deposit-forget">
+              <button type="button" className="button button-tinted button-small" onClick={forgetHash}>Forget this hash</button>
+              <p className="footnote">A real burn stays claimable: paste its hash again.</p>
+            </div>
           )}
           {!run?.done.mint && <Recover asked={!!run?.asked && !run.burnTx} />}
           {finished && <button type="button" className="button button-tinted" onClick={startOver}><Icon name="restart" size={18} />New deposit</button>}

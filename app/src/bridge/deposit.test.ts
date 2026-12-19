@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { StrKey } from "@stellar/stellar-sdk";
 import { CHAINS, FORWARDER, FORWARDER_BYTES32, authorised, burnData, burnProblem, hookData, readMessage, toHex, toStellar, usdc6 } from "./depositEvm.ts";
+import { newRun, receive, seedFrom, type Context } from "./depositFlow.ts";
 
 // A wrong byte here sends a burn nowhere: every field is checked.
 
@@ -71,4 +72,20 @@ test("an unauthorised wallet call asks for the permission once, then retries", a
   };
   assert.equal(await authorised(provider, "0xabc", call), "signed");
   assert.deepEqual(asked, ["wallet_requestPermissions", "eth_requestAccounts"]);
+});
+
+test("a hash forgotten during the wait ends it: nothing is minted", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => new Response("", { status: 404 }));
+  const run = newRun("arc", 5_000_000n);
+  run.burnTx = "0x" + "ab".repeat(32);
+  let pauses = 0;
+  const context: Context = {
+    chain: {} as Context["chain"], wasm: { core: "", commerce: "" }, source: CHAINS.arc, seed: seedFrom("0x00"), run, save: () => {},
+    pause: async () => {
+      if (++pauses === 3) run.burnTx = undefined;
+    },
+  };
+  assert.equal(await receive(context), false);
+  assert.equal(pauses, 3);
+  assert.equal(run.done.mint, undefined);
 });
