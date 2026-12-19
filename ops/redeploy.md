@@ -19,7 +19,7 @@ From the repository root:
 3. Check that `set_commerce` designates the commerce contract just deployed: it can only be
    called once.
 4. Restart the application: it reads the identifiers in `deployments/testnet.json`. Transaction
-   hashes and contract identifiers written elsewhere (submission file, video, web page) have to
+   hashes and contract identifiers written elsewhere have to
    be replaced.
 5. Extend the lifetimes:
 

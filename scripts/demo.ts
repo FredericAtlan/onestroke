@@ -18,7 +18,7 @@ const eur = (n: number) => (BigInt(n) * UNIT).toString();
 const NAMES: Record<string, string> = {
   joinery: "joinery", timber: "timber merchant", haulier: "haulier", workshop: "workshop", wholesaler: "wholesaler", financier: "financier",
 };
-const show = (x: bigint | string) => `${BigInt(x) / UNIT} €`;
+const show = (x: bigint | string) => `${BigInt(x) / UNIT} EURT`;
 const sleep = (s: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, s * 1000);
 
 const proofs: { step: string; tx: string }[] = [];
@@ -121,7 +121,7 @@ function balances(label: string) {
 
 const reference = (n: number) => n.toString(16).padStart(64, "0");
 const debt = (from: string, to: string, amount: number, n: number) =>
-  call(from, core, "register_debt", { debtor: a(from), creditor: a(to), amount: eur(amount), reference: reference(n) }, `invoice ${NAMES[from]} → ${NAMES[to]} €${amount}`);
+  call(from, core, "register_debt", { debtor: a(from), creditor: a(to), amount: eur(amount), reference: reference(n) }, `invoice ${NAMES[from]} → ${NAMES[to]} ${amount}`);
 
 console.log(`Run ${RUN}: creating test accounts…`);
 for (const role of ["issuer", "manager", "solver", "foreman", ...FIRMS]) account(role);
@@ -148,7 +148,7 @@ for (const firm of FIRMS) {
   call(firm, core, "join", { member: a(firm), convention: CONVENTION }, `${NAMES[firm]} joins`);
 }
 
-console.log("\n1. Netting: €46,000 of invoices, €11,000 of cash");
+console.log("\n1. Netting: 46,000 of invoices, 11,000 of cash");
 call("joinery", core, "deposit", { member: a("joinery"), amount: eur(10_000) }, "joinery deposits");
 call("wholesaler", core, "deposit", { member: a("wholesaler"), amount: eur(1_000) }, "wholesaler deposits");
 debt("joinery", "wholesaler", 9_000, 1);
@@ -203,7 +203,7 @@ call("timber", core, "reimburse", { debtor: a("timber"), amount: eur(1_000) }, "
 
 console.log("\n5. Sale of an invoice");
 const invoice = debt("haulier", "workshop", 2_000, 7) ?? call("manager", core, "debts").at(-1).id;
-call("workshop", core, "offer_claim", { id: invoice, price: eur(1_900) }, "invoice put up for sale at €1900");
+call("workshop", core, "offer_claim", { id: invoice, price: eur(1_900) }, "invoice put up for sale at 1900");
 call("financier", core, "buy_claim", { id: invoice, buyer: a("financier"), price: eur(1_900) }, "bought by the financier");
 call("haulier", core, "deposit", { member: a("haulier"), amount: eur(2_000) }, "haulier deposits");
 clear("payment to the financier");

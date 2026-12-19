@@ -2,13 +2,43 @@
 
 **B2B invoice settlement on Stellar.** Approve once. Settle in one stroke.
 
+**[Try it live](https://fredericatlan.github.io/onestroke/)**: no install, no wallet, testnet only. [Proofs](https://fredericatlan.github.io/onestroke/#/proofs) ·
+[Transactions](deployments/PROOFS.md)
+
 **One idea: settle as much as possible of an underfunded web of debts born from approved work, with
 every settlement checked by the contract.**
 
 Companies owe each other money in chains, and each one waits to be paid before it can pay. Here a
 closed circle of businesses settles those invoices together, using far less cash than they add up
 to. A matching program runs off-chain and is not trusted: the contract checks every proposal (no
-balance goes negative, a debt is paid whole or not at all, a strictly better score wins).
+balance goes negative, a debt is paid whole or not at all), and a proposal replaces the current one
+only if it is better: higher score; at equal score, more invoices, then a fixed tie-break.
+
+## See it in 3 minutes
+
+In the [web app](https://fredericatlan.github.io/onestroke/): no install, no wallet. Testnet and test money only.
+
+1. [**Home**](https://fredericatlan.github.io/onestroke/), "The pilot case": the table below, computed on your device. Tap an invoice to dispute it.
+2. [**Stories → L1**](https://fredericatlan.github.io/onestroke/#/story/L1): a site manager approves work bought on credit, the owner deposits
+   1,000, and 3,000 of invoices along the supply chain are settled in one transaction. Each step links to
+   its transaction.
+3. [**Stories → B7**](https://fredericatlan.github.io/onestroke/#/story/B7): press **Run all**: the matching program proposes an impossible
+   settlement and the contract refuses it.
+4. [**Sign with Face ID**](https://fredericatlan.github.io/onestroke/#/faceid) (also on Home): approve a finished job with a passkey, the only
+   signer of an [OpenZeppelin smart account](https://github.com/OpenZeppelin/stellar-contracts), verified
+   on chain. The first preparation takes one to two minutes. Tried with Touch ID on a MacBook, not yet on
+   a phone.
+5. Check it yourself, no key (Node 22):
+   `npm --prefix scripts ci && node --experimental-strip-types scripts/verify.ts` reads the recorded
+   scenarios back from testnet.
+
+Or run it locally (Node 22):
+
+```bash
+cd app && npm ci && npm run dev    # http://localhost:5173
+```
+
+More: [OneStroke on one page](GUIDE.md) (problems solved, the 51 scenarios, how to audit and replay them).
 
 ## Why Stellar (and not a bank database)
 
@@ -16,11 +46,12 @@ A database can compute a netting round, and banks and other Stellar projects alr
 What differs here is who has to be trusted:
 
 - **One transaction, all or nothing.** The settled invoices and the advances they draw move
-  together. No intermediary holds the money or imposes an order of payment: deposits sit in a
-  contract whose code cannot be replaced.
+  together. Deposits sit in a contract whose code cannot be replaced. One trust point remains: the
+  circle manager wires, once, the commerce contract that may register debts; a malicious one could
+  take balances, so members must check that it is wired to the published address before depositing.
 - **The calculation is open and checked.** Anyone can propose a settlement; the contract refuses
-  one that leaves a balance negative and keeps only a strictly better one. Today only our own
-  matching program runs.
+  one that leaves a balance negative and keeps only a better one (higher score; at equal score,
+  more invoices, then a fixed tie-break). Today only our own matching program runs.
 - **Judging is separate from paying.** A site manager approves or refuses work and can never
   receive the money.
 - **Small fees, settlement in seconds.** The 53 transactions of the demo story cost a median of
@@ -30,34 +61,17 @@ What differs here is who has to be trusted:
 The circle manager and the issuer of the settlement token keep real powers: see the
 [threat model](#threat-model). The contracts have not been audited by a third party.
 
-A constructed example: €46,000 of invoices between five firms that hold €11,000 in cash.
+A constructed example: 46,000 of invoices between five firms that bring 11,000 in cash into the circle.
+Amounts in EURT, practice money with no real value.
 
 | Approach | How it works | Settled in the example |
 |---|---|---|
-| Pay one at a time | each payment waits for money to arrive; a loop with no cash never starts | €9,000 with the largest invoice first. A well chosen order also reaches €22,000, but someone has to find it and each firm has to wait its turn |
-| All-or-nothing netting | every invoice clears together, or none does | €0 |
-| OneStroke | the best valid subset proposed clears at once; the contract checks it | €22,000, and €46,000 with €6,000 of funded advances |
+| Pay one at a time | each payment waits for money to arrive; a loop with no cash never starts | 9,000 with the largest invoice first. A well chosen order also reaches 22,000, but someone has to find it and each firm has to wait its turn |
+| All-or-nothing netting | every invoice clears together, or none does | 0 |
+| OneStroke | the best valid subset proposed clears at once; the contract checks it | 22,000, and 46,000 with 6,000 of funded advances |
 
 "Best" means the highest score among the proposals received: invoices long overdue weigh more, and
 nothing guarantees that a solver found the optimum.
-
-## See it in 3 minutes
-
-The web app needs Node 22 and no wallet. Testnet and test money only.
-
-```bash
-cd app && npm ci && npm run dev    # http://localhost:5173
-```
-
-1. **Home**, "The pilot case": the table above, computed on your device. Tap an invoice to dispute it.
-2. **Stories → L1**: a site manager approves work bought on credit, the owner deposits 1,000, and 3,000
-   of invoices along the supply chain are settled in one transaction. Each step links to its transaction.
-3. **Stories → B7**: a matching program proposes an impossible settlement and is refused.
-4. **Sign with Face ID** (on Home): approve a finished job with a passkey, the only signer of an
-   [OpenZeppelin smart account](https://github.com/OpenZeppelin/stellar-contracts), verified on chain.
-   The first preparation takes one to two minutes. Tried with Touch ID on a MacBook, not yet on a phone.
-
-More: [OneStroke on one page](GUIDE.md) (problems solved, the 51 scenarios, how to audit and replay them).
 
 **What is new here.** Netting already exists on Stellar (SetOff, Tobin, SettleZK), and so do milestone
 escrows. OneStroke's focus is a network of invoices that cannot all be paid: settle the part that can
@@ -77,11 +91,15 @@ across circles.
 already at the centre of a supply chain, such as a building merchant, a developer, a buying group
 or a factor.
 
+- Who would pay or lend (a hypothesis, not tested): the firm at the centre of the chain, so that
+  its suppliers get paid and keep delivering; a financier can also buy a single invoice at a
+  discount (story B5: 2,000 bought for 1,900). The contract pays a lender no interest or fee, and
+  takes none itself; a price for advances is not designed yet.
 - A firm whose incoming invoices cover its outgoing ones needs no cash: three of the five firms in
   the example deposit nothing. A net debtor still needs money or an advance.
-- In the recorded story B4, €6,000 of advances let the €24,000 of invoices still open settle, with
-  the cash already in the circle. That is four euros of invoices per euro lent, not a return: the
-  two borrowers still owe the €6,000, repaid from their later surpluses, and the contract charges
+- In the recorded story B4, 6,000 of advances let the 24,000 of invoices still open settle, with
+  the cash already in the circle. That is four units of invoices per unit lent, not a return: the
+  two borrowers still owe the 6,000, repaid from their later surpluses, and the contract charges
   no interest or fee.
 - Members could use a euro stablecoin and a Stellar anchor for bank transfers, and sign with a
   passkey. No anchor or bank rail is connected: everything here is test money. The passkey path
@@ -145,7 +163,8 @@ npm --prefix scripts ci && node --experimental-strip-types scripts/demo.ts
 ```
 
 The second command creates test accounts, deploys both contracts on testnet, plays the timber
-story and rewrites [`deployments/PROOFS.md`](deployments/PROOFS.md). It takes several minutes
+story and overwrites [`deployments/PROOFS.md`](deployments/PROOFS.md) and `deployments/testnet.json`
+in your copy (`git checkout deployments` restores the published ones). It takes several minutes
 because it waits for real settlement windows.
 
 ## Tests
@@ -213,9 +232,13 @@ Members do not have to trust anyone to keep the rules as they read them. The pri
 | Site manager | judging the work on the orders that name them | receive or redirect money |
 | Token issuer | the asset itself (freeze or clawback rights apply to the contract too) | |
 
+A defect notice that is not lifted or settled by agreement within the blocking delay gives the
+retention it holds back to the owner.
+
 The commerce address is the critical step: the core obeys it, including when it registers debts
 that netting will then collect. A manager who wires a malicious contract can take members'
-balances that way, so members should check the wired address before depositing. The manager
+balances that way, so members should check the wired address before depositing: anyone can read it
+with the core's `commerce` function and compare it with the published one. The manager
 also decides who joins and which claims are paid: with accomplices admitted as members, the
 guarantee fund can be drained.
 
@@ -268,10 +291,15 @@ Nothing here has had a legal or security audit.
   transaction size (about 70 KB for a 132 KB limit) is only an estimate, not tried on a
   network.
 - On credit orders nothing is locked for the owner: payment creates a debt.
+- Any active member can close a round once the minimum gap has passed: retained debtors cannot
+  withdraw until it is finalized.
+- When the circle has its maximum number of credit lines, a new offer evicts the oldest offer not
+  yet accepted, whoever made it; its reserve goes back to its lender.
 - A sold claim can no longer be covered by a credit line aimed at the previous creditor.
 - A claim paid by the guarantee fund leaves netting.
 - At most 64 open debts per circle, 48 of which can be typed in by members (16 are kept for
-  orders). Members acting together can fill them.
+  orders). Members acting together can fill them, for good: a sold debt never expires and the
+  manager cannot remove it.
 - The payment record counts settled amounts, not money: two members who owe each other the
   same sum both get it recorded as paid on time, without any cash. Its lost-dispute counter is
   no longer written, since there is no arbitrator.

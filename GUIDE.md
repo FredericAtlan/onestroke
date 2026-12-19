@@ -5,13 +5,13 @@
 **One idea: settle as much as possible of an underfunded web of debts born from approved work, with
 every settlement checked by the contract.**
 
-Pilot case: €46,000 of invoices between five firms that hold €11,000 in cash.
+Pilot case: 46,000 of invoices between five firms that bring 11,000 in cash into the circle. Amounts in EURT, practice money with no real value.
 
 | Approach | How it works | Settled in the pilot case |
 |---|---|---|
-| Pay one at a time | each payment waits for money to arrive; a loop with no cash never starts | €9,000 with the largest invoice first (a well chosen order also reaches €22,000, but someone has to find it and each firm has to wait its turn) |
-| All-or-nothing netting | every invoice clears together, or none does | €0 |
-| OneStroke | the best valid subset proposed clears at once; the contract checks it | €22,000, and €46,000 with €6,000 of funded advances |
+| Pay one at a time | each payment waits for money to arrive; a loop with no cash never starts | 9,000 with the largest invoice first (a well chosen order also reaches 22,000, but someone has to find it and each firm has to wait its turn) |
+| All-or-nothing netting | every invoice clears together, or none does | 0 |
+| OneStroke | the best valid subset proposed clears at once; the contract checks it | 22,000, and 46,000 with 6,000 of funded advances |
 
 ## Why it matters
 
@@ -56,7 +56,7 @@ node --experimental-strip-types scripts/verify.ts        # everything, under a m
 node --experimental-strip-types scripts/verify.ts F1 B3  # some scenarios
 ```
 
-It reads every recorded transaction back from testnet, then reads balances, locked money, guarantee fund and open debts from each contract and compares them with the published run and with what the scenario expects. Exit code 0: everything matches; 1: something does not; 2: something could not be read. Refusals rejected at simulation left no transaction and are only counted. Testnet is reset from time to time: after a reset the recorded runs are gone and have to be replayed ([ops/redeploy.md](ops/redeploy.md)).
+It reads every recorded transaction back from testnet, then reads the wired commerce address, balances, locked money, guarantee fund and open debts from each contract and compares them with the published run and with what the scenario expects. Exit code 0: everything matches; 1: something does not; 2: something could not be read. Refusals rejected at simulation left no transaction and are only counted. Testnet is reset from time to time: after a reset the recorded runs are gone and have to be replayed ([ops/redeploy.md](ops/redeploy.md)).
 
 Which test proves which promise: [docs/INVARIANTS.md](docs/INVARIANTS.md).
 
