@@ -1,8 +1,8 @@
 // The engine runs here, away from the screen.
 import "./network.ts";
 import {
-  createReplay, getScenario, NetworkError, Session, verify,
-  type Scenario,
+  createReplay, ERRORS, getScenario, NetworkError, Session, verify,
+  type ContractReason, type Scenario, type Target,
 } from "../../../scripts/lib/index.ts";
 import { Keypair } from "@stellar/stellar-sdk";
 import { orderOutcome, streamOutcome } from "./outcomes.ts";
@@ -10,6 +10,7 @@ import { attemptsFor, attemptStep } from "./attempts.ts";
 import { END } from "./model.ts";
 import { insert, playedScenario } from "./play.ts";
 import { alone, ELSEWHERE } from "./tabs.ts";
+import { ExpiredError, problemOf } from "./problems.ts";
 import { deployment } from "./recorded.ts";
 import type { FromWorker, Inserted, RunSpec, SavedRun, Snapshot, ToWorker } from "./protocol.ts";
 import { plain } from "./text.ts";
@@ -77,16 +78,6 @@ function open(key: string, spec: RunSpec, saved?: SavedRun) {
   publish(live);
 }
 
-function problemOf(error: unknown): NonNullable<Snapshot["problem"]> {
-  const message = (error as Error).message ?? String(error);
-  if (error instanceof NetworkError) {
-    // The engine words are for developers; the screen only says what happened.
-    return { kind: "network", message: /Friendbot/.test(message) ? "The test network refused to create new accounts. Wait a minute." : "The test network is not answering." };
-  }
-  if (/contract error #(5|6)\b/.test(message)) return { kind: "expired", message: "The date for this action has passed." };
-  return { kind: "failed", message: plain(message.split("\n")[0]!.slice(0, 200)) };
-}
-
 async function prepare(live: Live) {
   if (live.session.start) return live.session.setup();
   update(live, { phase: "preparing", message: "Creating test accounts" });
@@ -142,7 +133,7 @@ const beTheBot = (live: Live) =>
     const you = Keypair.random();
     update(live, { phase: "sending", message: "Creating your own account" });
     await session.chain.fund(you.publicKey());
-    (session as unknown as { keys: Map<string, Keypair> }).keys.set(step.by, you);
+    session.useAccount(step.by, you);
     const at = session.position;
     // Kept before sending, so that a resumed step is still yours.
     live.mine.push(at);
@@ -180,7 +171,7 @@ const advance = (live: Live, all: boolean) =>
       if (session.done) break;
       update(live, { phase: "sending", wait: undefined, message: undefined });
       const expires = await session.expiresAt();
-      if (expires !== null && session.now() > expires) throw new Error("contract error #5: too late");
+      if (expires !== null && session.now() > expires) throw new ExpiredError();
       await session.next((seconds, why) => update(live, { phase: "waiting", wait: { until: Date.now() / 1000 + seconds, why } }));
       publish(live);
     } while (all && !live.stopped);
@@ -200,11 +191,11 @@ const prepareAhead = (live: Live) => {
   });
 };
 
-/** Refusal codes of the contracts that the engine knows by name. */
-const REASONS: Record<"core" | "commerce", Record<number, string>> = {
-  commerce: { 2: "NotAllowed", 3: "BadState", 4: "TooEarly", 5: "TooLate", 8: "BadAmount" },
-  core: { 2: "NotMember", 3: "NotAllowed", 4: "BadState", 5: "TooEarly", 6: "TooLate", 10: "Frozen", 14: "Insolvent", 15: "NotBetter", 16: "BadAmount" },
-};
+/** Name of a refusal code, when the engine can expect it. */
+const reasonOf = (contract: Target, code: number) =>
+  (Object.keys(ERRORS[contract]) as ContractReason[]).find((name) => ERRORS[contract][name] === code);
+
+/** Refusals the engine has no name for. */
 const OTHER: Record<"core" | "commerce", Record<number, string>> = {
   commerce: { 6: "These terms are not accepted.", 7: "The amount signed no longer matches what is held." },
   core: { 9: "There is not enough money on this account.", 11: "A funded advance must be repaid first.", 18: "This member is suspended." },
@@ -223,10 +214,10 @@ const attempt = (live: Live, attemptId: string) =>
       scenario.steps.splice(at, scenario.steps.length - length);
       session.status = status;
     };
-    let reason: string | undefined;
+    let reason: ContractReason | undefined;
     for (let pass = 0; pass < 2; pass++) {
       const asRefusal = chosen.kind === "cheat" || !!reason;
-      insert(scenario, at, attemptStep(chosen, asRefusal, reason as never));
+      insert(scenario, at, attemptStep(chosen, asRefusal, reason));
       live.inserted.push({ at, attempt: chosen.id, reason });
       try {
         await session.next();
@@ -239,7 +230,7 @@ const attempt = (live: Live, attemptId: string) =>
         live.inserted.pop();
         const message = (error as Error).message;
         const code = Number(message.match(/contract error #(\d+)/)?.[1]);
-        reason = REASONS[chosen.contract][code];
+        reason = reasonOf(chosen.contract, code);
         if (reason && pass === 0) continue;
         const why = (chosen.id === "steal-balance" && code === 9 ? "Nothing to take yet: the contract looks at the balance first. Try again once money is in." : undefined)
           ?? OTHER[chosen.contract][code]

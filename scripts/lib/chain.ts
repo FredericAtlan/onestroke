@@ -5,6 +5,7 @@ import {
   Account, Address, Contract, Keypair, Networks, Operation, TransactionBuilder, authorizeEntry,
   SorobanDataBuilder, contract, rpc, scValToNative, xdr, type Transaction,
 } from "@stellar/stellar-sdk";
+import type { Target } from "./types.ts";
 
 export const RPC_URL = "https://soroban-testnet.stellar.org";
 /** Public fallback RPC, used if the first one stops answering. Checked before use. */
@@ -27,6 +28,8 @@ export const txUrl = (hash: string) => `${EXPLORER}/tx/${hash}`;
 /** Refusal by the contract at simulation: no transaction. */
 export class ContractError extends Error {
   code: number;
+  /** Which contract refused: the same number means different things in the two. */
+  contract?: Target;
   constructor(code: number, detail: string) {
     super(`contract error #${code}\n${detail.slice(0, 600)}`);
     this.code = code;

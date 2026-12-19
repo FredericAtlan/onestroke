@@ -2,7 +2,7 @@
 import { Address, Asset, Keypair, Operation, hash, type contract } from "@stellar/stellar-sdk";
 import { Chain, ContractError, FeeError, NetworkError, PASSPHRASE, sleep, txUrl, type Deployed, type Journal, type Sending } from "./chain.ts";
 import { keep } from "./keeper.ts";
-import type { Reason, Role, Scenario, Step, Target } from "./types.ts";
+import type { ContractReason, Reason, Role, Scenario, Step, Target } from "./types.ts";
 
 export const UNIT = 10_000_000n; // 7 decimals
 export const amount = (n: number) => BigInt(Math.round(n * Number(UNIT)));
@@ -15,7 +15,8 @@ const CONVENTION = digest("onestroke convention");
 /** Lead required on the chain date before acting, in seconds. */
 const MARGIN = 7;
 
-const ERRORS: Record<Target, Record<string, number>> = {
+/** Refusal codes of each contract, by name. */
+export const ERRORS: Record<Target, Partial<Record<ContractReason, number>>> = {
   commerce: { NotAllowed: 2, BadState: 3, TooEarly: 4, TooLate: 5, BadAmount: 8 },
   core: { NotMember: 2, NotAllowed: 3, BadState: 4, TooEarly: 5, TooLate: 6, Frozen: 10, Insolvent: 14, NotBetter: 15, BadAmount: 16 },
 };
@@ -277,6 +278,12 @@ export class Session implements Run {
     return this.read("commerce", "order", { id: this.saved[name].id });
   }
 
+  /** Gives a role to an account brought from outside, for a role that holds nothing and has not signed yet. */
+  useAccount(role: string, key: Keypair) {
+    this.key(role); // refuses an unknown role
+    this.keys.set(role, key);
+  }
+
   /** Creates the accounts, the test currency and a private circle. About a minute. */
   setup(onProgress: (message: string) => void = () => {}): Promise<void> {
     if (this.ready) return Promise.resolve();
@@ -508,7 +515,17 @@ export class Session implements Run {
     return this.report();
   }
 
+  /** Plays a step; a refusal that escapes says which contract it came from. */
   private async play(step: Step, index: number, key = String(index)): Promise<Entry[]> {
+    try {
+      return await this.perform(step, index, key);
+    } catch (e) {
+      if (e instanceof ContractError) e.contract ??= step.kind === "keeper" ? "commerce" : "contract" in step ? step.contract : undefined;
+      throw e;
+    }
+  }
+
+  private async perform(step: Step, index: number, key: string): Promise<Entry[]> {
     const chain = this.chain;
     const base = { index, label: step.label };
     switch (step.kind) {
@@ -557,7 +574,7 @@ export class Session implements Run {
         const args = await step.args(this);
         const source = this.key(step.by);
         const target = this.target(step.contract);
-        const code = ERRORS[step.contract][step.reason as Exclude<Reason, "authorization" | "fee">];
+        const code = ERRORS[step.contract][step.reason as ContractReason];
         const refused = (tx?: string): Entry[] => [
           {
             ...base, role: step.by, kind: "refused", contract: step.contract, fn: step.fn, tx, url: tx ? txUrl(tx) : undefined,

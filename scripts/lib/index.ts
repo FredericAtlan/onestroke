@@ -24,6 +24,7 @@
 //   scenarios that wait for a deadline, 5 min instead of 3 (rounds: 90 s).
 //
 // Errors of next():
+//   ContractError  refused by a contract: `code`, and `contract` to read it with `ERRORS`.
 //   NetworkError   unknown (e.hash if a transaction may have been sent); status stays
 //                  "running"; call next() again (or resume with `state`) without sending twice.
 //   other          status "failed"; start over with a new session.
@@ -58,12 +59,13 @@ export const createSession = (id: string, deployment: Deployment, options?: Sess
   new Session(getScenario(id), deployment, options);
 
 export { Session };
+export { ERRORS } from "./session.ts";
 export { estimate, getScenario, scenarios } from "./catalog.ts";
-export { EXPLORER, NetworkError, txUrl } from "./chain.ts";
+export { ContractError, EXPLORER, NetworkError, txUrl } from "./chain.ts";
 export { verify } from "./verify.ts";
 export type { Verification } from "./verify.ts";
 export { keep } from "./keeper.ts";
 export { createReplay } from "./replay.ts";
 export type { ReplayEvent, ReplayOptions, ReplayState, ReplaySummary } from "./replay.ts";
 export type { Deployment, Money, Refusal, Report, SessionOptions, SessionState, StepResult } from "./session.ts";
-export type { Role, Scenario, Step } from "./types.ts";
+export type { ContractReason, Reason, Role, Scenario, Step, Target } from "./types.ts";

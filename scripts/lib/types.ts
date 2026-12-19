@@ -45,10 +45,12 @@ export type Step = Base &
     | { kind: "pause"; seconds: number }
   );
 
-export type Reason =
-  | "authorization" | "fee"
+/** Refusals the contracts name. */
+export type ContractReason =
   | "NotAllowed" | "BadState" | "TooEarly" | "TooLate" | "BadAmount"
   | "NotMember" | "Frozen" | "Insolvent" | "NotBetter";
+
+export type Reason = "authorization" | "fee" | ContractReason;
 
 export interface Scenario {
   id: string;

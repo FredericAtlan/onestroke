@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, mock, test } from "node:test";
 import assert from "node:assert/strict";
 import { Keypair } from "@stellar/stellar-sdk";
-import { Chain, NetworkError, type Journal, type Sending } from "../lib/chain.ts";
+import { Chain, ContractError, NetworkError, type Journal, type Sending } from "../lib/chain.ts";
 import { Session, pack, unpack, type SessionState } from "../lib/session.ts";
 import { Treasury } from "../lib/treasury.ts";
 import { keep } from "../lib/keeper.ts";
@@ -174,6 +174,26 @@ describe("session", () => {
     const back = new Session(scenario, deployment, { chain, state: session.serialize() });
     await assert.rejects(drive(back.next()), /network was reset/);
     assert.equal(back.status, "failed");
+  });
+
+  test("a refusal that escapes a step names its contract", async () => {
+    const chain = new FakeChain();
+    const session = new Session(scenario, deployment, { chain });
+    await drive(session.next());
+    mock.method(chain, "invoke", async () => {
+      throw new ContractError(6, "");
+    });
+    // Inside calls launched together too.
+    await assert.rejects(drive(session.next()), (e: ContractError) => e.code === 6 && e.contract === "core");
+  });
+
+  test("an account brought from outside takes a role", () => {
+    const session = new Session(scenario, deployment, { chain: new FakeChain() });
+    const mine = Keypair.random();
+    session.useAccount("a", mine);
+    assert.equal(session.address("a"), mine.publicKey());
+    assert.equal(session.serialize().secrets.a, mine.secret());
+    assert.throws(() => session.useAccount("nobody", mine), /unknown role/);
   });
 
   test("calls launched together are all finished before the failure is reported", async () => {
