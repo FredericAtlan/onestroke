@@ -32,11 +32,17 @@ In the [web app](https://fredericatlan.github.io/onestroke/): no install, no wal
    `npm --prefix scripts ci && node --experimental-strip-types scripts/verify.ts` reads the recorded
    scenarios back from testnet.
 
-Or run it locally (Node 22):
+## How to run
+
+Live, nothing to install: <https://fredericatlan.github.io/onestroke/>.
+
+On your machine, with Node 22. No environment variable, no secret, no wallet:
 
 ```bash
 cd app && npm ci && npm run dev    # http://localhost:5173
 ```
+
+Contracts, scripts and tests: [Build, test, deploy](#build-test-deploy).
 
 More: [OneStroke on one page](GUIDE.md) (problems solved, the 51 scenarios, how to audit and replay them).
 
