@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm ci --prefix solver
+      - run: npm --prefix solver run typecheck
       - run: npm --prefix solver test
   app:
     runs-on: ubuntu-latest
@@ -30,6 +32,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --prefix scripts
+      - run: npm --prefix scripts run typecheck
       - run: npm --prefix scripts test
       - run: npm ci --prefix app
       - run: npm --prefix app test
