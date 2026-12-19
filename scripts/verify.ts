@@ -3,13 +3,15 @@
 // Usage: node --experimental-strip-types scripts/verify.ts [F1 D1 …]   (none: all scenarios)
 //
 // For every scenario of deployments/scenarios.json:
-//   1. the code installed behind its contracts is the one of deployments/wasm.json;
+//   1. the code installed behind its contracts is the one of deployments/wasm.json, and its core
+//      is wired to the published commerce contract;
 //   2. every transaction is read back: same contract, function, sender, outcome;
 //   3. every refusal left on the chain failed for a missing signature;
 //   4. balances, wallets, locked money, guarantee fund and open debts are read again and compared
 //      with the recorded final state and with what the scenario expects;
 //   5. conservation: contract + wallets hold exactly what was issued at the start.
-// The transactions of deployments/testnet.json (the pilot demo) are read back too.
+// The wired commerce contract and the transactions of deployments/testnet.json (the pilot demo)
+// are read back too.
 //
 // Exit code: 0 everything matches, 1 something does not match, 2 something could not be read.
 import { readFileSync } from "node:fs";
@@ -37,7 +39,8 @@ async function money(report: Report) {
   const asset = new Asset("EURT", report.accounts.issuer!);
   const scenario = getScenario(report.id);
   const holders = scenario.roles.filter((r) => r.funds > 0);
-  const [members, fund, debts, held, wallets] = await Promise.all([
+  const [commerce, members, fund, debts, held, wallets] = await Promise.all([
+    chain.view(core, "commerce") as Promise<string | undefined>,
     chain.view(core, "members") as Promise<any[]>,
     chain.view(core, "fund") as Promise<any>,
     chain.view(core, "debts") as Promise<any[]>,
@@ -50,6 +53,7 @@ async function money(report: Report) {
   const credited = members.reduce((t, m) => t + BigInt(m[1]), 0n);
   const pot = BigInt(fund[0]);
   return {
+    commerce: commerce ?? undefined,
     locked: held - credited - pot,
     issued: holders.reduce((t, r) => t + BigInt(Math.round(r.funds * UNIT)), 0n),
     total: held + wallets.reduce((t, w) => t + w, 0n),
@@ -105,6 +109,9 @@ async function scenario(report: Report) {
     const now = await money(report);
     const last = report.results.at(-1)!;
     totals.states++;
+    if (now.commerce !== report.contracts.commerce) {
+      fail(`the core is wired to commerce ${now.commerce ?? "none"}, published ${report.contracts.commerce ?? "none"}`);
+    }
     for (const key of ["balances", "wallets", "locked", "fund", "debts"] as const) {
       if (canon(now.view[key]) !== canon(last[key])) fail(`${key} on chain ${canon(now.view[key])}, published ${canon(last[key])}`);
     }
@@ -135,6 +142,13 @@ async function scenario(report: Report) {
 /** The pilot demo publishes one transaction per step. */
 async function demo() {
   const proofs: { step: string; tx?: string }[] = read("testnet.json").proofs.filter((p: { tx?: string }) => p.tx);
+  const pilot = read("testnet.json") as { core: string; commerce: string };
+  try {
+    const wired = await chain.view({ id: pilot.core, spec: await chain.spec(wasm.core) }, "commerce");
+    if (wired !== pilot.commerce) mismatches.push(`demo: the core is wired to commerce ${wired ?? "none"}, published ${pilot.commerce}`);
+  } catch (e) {
+    unread.push(`demo: wired commerce address (${(e as Error).message.split("\n")[0]})`);
+  }
   let ok = 0;
   for (const { step, tx } of proofs) {
     let body: any;

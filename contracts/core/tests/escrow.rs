@@ -34,6 +34,16 @@ fn commerce_is_set_once_and_by_the_admin() {
 }
 
 #[test]
+fn anyone_can_read_the_wired_commerce_address() {
+    let s = setup();
+    assert_eq!(s.client().commerce(), None);
+    let c = Address::generate(&s.env);
+    s.client().set_commerce(&c);
+    s.env.set_auths(&[]);
+    assert_eq!(s.client().commerce(), Some(c));
+}
+
+#[test]
 fn nothing_works_before_commerce_is_set() {
     let s = setup();
     let a = s.member(10);
@@ -57,6 +67,9 @@ fn a_direct_call_without_commerce_fails() {
         .try_release(&1, &vec![&s.env, pay(&b, 5)])
         .is_err());
     assert!(s.client().try_add_debt(&a, &b, &5, &0, &0, &r).is_err());
+    let parties = vec![&s.env, a, b];
+    assert!(s.client().try_hold(&parties).is_err());
+    assert!(s.client().try_unhold(&parties).is_err());
 }
 
 #[test]

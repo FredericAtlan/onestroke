@@ -72,6 +72,12 @@ impl Core {
         CommerceSet { commerce }.publish(&env);
     }
 
+    /// Read: the commerce contract wired to this circle, if any. Members check it before they
+    /// deposit: the core obeys this address.
+    pub fn commerce(env: Env) -> Option<Address> {
+        env.storage().instance().get(&Key::Commerce)
+    }
+
     /// Commerce: locks a payer's money under a key.
     pub fn lock(env: Env, key: u64, payer: Address, amount: i128) {
         only_commerce(&env);
